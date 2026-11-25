@@ -15,14 +15,6 @@ cover: zentel.svg
 bgColor: "#da2c38"
 draft: true
 span: full
-
-  - title: "Year"
-    value: "2025"
-
-  - title: "Duration"
-    value: "2 months"
-  - title: "Year"
-    value: "2023"
 taggrid:
   - title: "Role"
     value: "Sole designer"

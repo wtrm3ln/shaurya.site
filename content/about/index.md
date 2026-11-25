@@ -26,7 +26,7 @@ These are mine
 - Dark patterns are disgusting and depraved.
 
 
-- A good designer is an educated designer. A deep understanding of technology, business, economics, and psycology is necessary to produce *exceptional* work.
+- A good designer is an educated designer. 
 
 
 

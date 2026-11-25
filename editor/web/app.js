@@ -1162,6 +1162,7 @@ const SITE_SECTIONS = [
   {
     title: 'Home page',
     preview: '/',
+    taglines: true,
     fields: [
       ['home.tagline', 'Big headline'],
       ['home.subtitle', 'Line under it'],
@@ -1244,6 +1245,25 @@ function linkTable(list) {
   return box;
 }
 
+// A plain list of text lines (e.g. the scrolling taglines). Each row can move,
+// remove, and the list can grow with "Add tagline".
+function textList(list, { placeholder = '', addLabel = 'Add line' } = {}) {
+  const box = el('div', { class: 'link-table' });
+  const draw = () => {
+    box.replaceChildren(
+      ...list.map((text, i) =>
+        el('div', { class: 'text-row' },
+          el('input', { type: 'text', value: text, placeholder, 'aria-label': 'Line', oninput: (e) => { list[i] = e.target.value; markSiteDirty(); } }),
+          el('button', { title: 'Move up', disabled: i === 0, onclick: () => { list.splice(i - 1, 0, list.splice(i, 1)[0]); markSiteDirty(); draw(); } }, '↑'),
+          el('button', { title: 'Move down', disabled: i === list.length - 1, onclick: () => { list.splice(i + 1, 0, list.splice(i, 1)[0]); markSiteDirty(); draw(); } }, '↓'),
+          el('button', { title: 'Remove', onclick: () => { list.splice(i, 1); markSiteDirty(); draw(); } }, '×'))),
+      el('button', { onclick: () => { list.push(''); markSiteDirty(); draw(); } }, addLabel),
+    );
+  };
+  draw();
+  return box;
+}
+
 function siteField(key, label, kind, note) {
   const value = dig(state.site, key) ?? '';
   const oninput = (e) => {
@@ -1280,7 +1300,11 @@ function renderSite() {
       SITE_SECTIONS.map((sec) =>
         el('fieldset', follow(sec.preview),
           el('legend', {}, sec.title),
-          sec.fields.map(([key, label, kind, note]) => siteField(key, label, kind, note)))),
+          sec.fields.map(([key, label, kind, note]) => siteField(key, label, kind, note)),
+          sec.taglines ? el('div', {},
+            el('div', { class: 'subhead' }, 'Scrolling taglines'),
+            el('p', { class: 'note' }, 'These rotate in the big headline each time you pull the page down. One is picked at random.'),
+            textList(s.home.taglines ??= [], { placeholder: 'A line for the headline', addLabel: 'Add tagline' })) : null)),
       el('fieldset', follow('/'),
         el('legend', {}, 'Top navigation'),
         el('div', { class: 'subhead' }, 'Left'),

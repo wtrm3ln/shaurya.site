@@ -32,13 +32,14 @@ const colorSets = [
     ['#FF12AF', '#FFFFED'],
 ];
 
-const headings = [
-    'software is eating the world',
-    'finding my place between beauty and practicality',
-    'ideating on reality',
-    'autodidactic',
-    'designing with craft and compassion'
-];
+// The list of taglines comes from data/site.json (home.taglines), edited in the
+// portfolio editor. Hugo writes it into #taglines as JSON.
+let headings = [];
+try {
+    headings = JSON.parse(document.getElementById('taglines')?.textContent || '[]');
+} catch (e) {
+    headings = [];
+}
 
 let pixelStates = [];
 let pixelOrder = [];
@@ -243,7 +244,9 @@ function handlePullMove(clientY) {
 function handlePullEnd() {
     if (reachedThreshold) {
         currentSetIndex = nextSetIndex;
-        heading.textContent = headings[Math.floor(Math.random() * headings.length)];
+        if (headings.length) {
+            heading.textContent = headings[Math.floor(Math.random() * headings.length)];
+        }
     }
 
     reachedThreshold = false;

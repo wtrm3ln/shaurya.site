@@ -9,8 +9,7 @@ description: Create brainrot-style learning content on demand using AI
 type: case-study
 cover: tempimagej7vojw.jpg
 draft: false
-span: full
-weight: 5
+weight: 4
 ---
 # Learning, for goldfishes
 

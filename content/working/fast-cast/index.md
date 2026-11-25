@@ -16,7 +16,7 @@ ndaBadge: "Private site"
 ndaNote: "The site is not open for external users to protect privacy."
 draft: true
 weight: 8
-span: full
+span: ""
 ---
 
 Fast Cast is a marketplace that helps fashion students quickly find and book

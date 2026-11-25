@@ -661,6 +661,11 @@ Geologica uppercase labels and headings, 10px radii.
   border-radius: 10px;
   box-shadow: var(--shadow-border);
   overflow: hidden;
+  transition: background-color 0.2s ease;
+}
+
+.cs-accordion:hover {
+  background: color-mix(in srgb, var(--white) 95%, var(--dark));
 }
 
 .cs-accordion__summary {

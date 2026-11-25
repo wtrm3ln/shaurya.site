@@ -3,6 +3,13 @@
   "description": "Portfolio of Shaurya - Product Designer & Creative Technologist",
   "home": {
     "tagline": "Finding my place between beauty and practicality",
+    "taglines": [
+      "AI is eating the world",
+      "finding my place between beauty and practicality",
+      "ideating on reality",
+      "autodidactic",
+      "designing with craft and compassion"
+    ],
     "subtitle": "Software Designer | Creative Technologist",
     "role": "UX Design at [Wongdoody](https://www.wongdoody.com/)",
     "intro": "I design and build complicated software. Drawn to simplicity, craft and first-principles thinking.",
@@ -84,10 +91,6 @@
           {
             "label": "Email",
             "url": "mailto:shauryasinghdkr@gmail.com"
-          },
-          {
-            "label": "Twitter",
-            "url": "https://x.com/shauryasdk"
           },
           {
             "label": "GitHub",

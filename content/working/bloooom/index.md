@@ -11,7 +11,7 @@ messages: "design-dev student community"
 externalurl: "https://bloooom.vercel.app"
 cover: image.jpg
 bgColor: "#5FDD97"
-span: "full"
+span: ""
 weight: 6
 ---
 

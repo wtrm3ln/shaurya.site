@@ -11,82 +11,66 @@ cover: tempimageq9sm5e.jpg
 draft: false
 bgColor: "#ffd9a8"
 span: full
-weight: 2
+weight: 5
 ---
-This project combines my love for movies and belief that a movie can be theraputic
+I find that movies, and good art in general, has the potential to leave a lasting impression on how one moves through the world. How they interact with it. 
 
-{{< metrics >}}
-  {{< metric value="3,400" label="films on the map" >}}
-  {{< metric value="44" label="moments in life" >}}
-  {{< metric value="~180" label="films read by AI each day" >}}
-{{< /metrics >}}
+The right movie, found at the right time in your life, can be an incredibly powerful thing. 
+
+Hexd is an attempt to solve an intersting technical problem:
+How can we reccomend a movie based on the right time in someone's life to watch it.
+
+
 
 {{< button href="https://hexd-7xr.pages.dev" >}}Try hexd{{< /button >}}
 
-#### Where it started
-### Two small projects that were really one idea
-
-[Watch When](https://watch-when.pages.dev) let people browse films by the point in life to watch them: when you've lost someone, when you're about to leave home. A separate experiment, talkaboutitmovies, was a place to read what people said about a film after watching it, over years.
-
-One was the *before*, the other the *after*. hexd joins them into a cycle, and the cycle becomes the dataset.
-
-{{< process "Watch when" "Watch" "Check in" "Talk" >}}
-
----
-
-#### The problem
-## A film about your situation isn't the film for your situation
-
-Recommenders match on what a film is *about*. Type "my dad is sick" into most of them and you get films with fathers in the title. The film that helps might not mention a father at all.
-
-So hexd matches on what a film *does to you*.
-
----
-
-#### Soul searching
+#### The idea
 ## Every film gets a soul, and people keep rewriting it
+Each movie in the system is assigned a soul, which is a vector embedding of how that movie is supposed to make you feel. 
 
-An AI reads each film and writes one sentence about what it does to someone at the right moment, with the themes it awakens and who it's right for. No plot. For *Aftersun*: "It helps you see your parents as flawed and fragile people, too."
+Usual recommenders match on what a film is *about*.  Hexd matches on what a film *does to you*.
 
-That text is turned into a point on a map of meaning, where things that feel alike sit close together. What you're going through goes on the same map, asked as a feeling rather than a topic, and hexd looks for the nearest films.
+
+
+#### Capturing the soul
+
+### How do we capture something as abstract as a soul? 
+
+The soul gets captured on a primitive level by an LLM that generates a short summary of the themes it awakens and who it's right for after reading the plot of it. 
+
+That text is turned into a point on a map of meaning, where things that feel alike sit close together. Queries about what you're going through goes on the same map, asked as a feeling rather than a topic, and hexd looks for the nearest films.
 
 Then people take over. Every check-in adds what a film woke in someone and where they were in life, so over time a film's soul is mostly written by the people it reached.
 
-{{< figure src="tempimagezoduee.jpg" caption="Watch when: a moment, and films ranked by how well they meet it" alt="hexd's watch when page ranking films for 'you've lost someone close'" >}}
+![](tempimageofxssj.jpg "A moment you look for, and films that meet you there")
+#### Soul Searching
+Instead of looking for a movie through its plot,  you can find a movie by the deeper qualities of it, the feelings it evokes, the moment it was made for.
 
----
 
-#### Design decisions
-## Old Reddit's bones, with fewer things on each screen
 
-{{< 2col >}}
-  {{< col >}}
-**Points mean alignment, not popularity.** The number next to an entry is how much it aligns with *you*, learned from what you write, vote on and check in. Holding Alt peeks at the crowd's count.
+#### Magic interface
+## Designed for meaningful discussions
 
-**Check-ins are open.** No star ratings or tiers. You say how it landed in your own words, hexd asks one follow-up question, then shows the tags it heard so you can correct them.
-  {{< /col >}}
-  {{< col >}}
-**The film is the post.** Each film has one thread that grows over the years, instead of a list of separate posts.
+Points mean alignment, not popularity. The number next to an entry is how much it aligns with you, learned from what you write, vote on and check in. 
 
-**Motion only where it explains something.** A pick flies into your journal; scores roll in the direction your vote pushed them; tags appear one by one as hexd reads them out of your words.
-  {{< /col >}}
-{{< /2col >}}
+The film is the post. Each film has one thread that grows over the years, instead of a list of separate posts.
 
-{{< figure src="tempimagewuw6xr.jpg" caption="A film's page: its details under a band tinted by its own poster, and everything you do below" alt="hexd film page for Aftersun" >}}
+![](tempimageoef5hm.jpg)
 
----
+
 
 #### Under the hood
-## A small intelligence that learns from what actually happened
+## A small intelligence that learns from what is happening
 
-Every time hexd shows films, it logs why it ranked each one. A check-in afterwards is the label: did it reach you? A ranker learns from those outcomes and is only replaced when a new version is measurably better at predicting which films reach people. Older signal fades, so it moves with the times.
+It runs entirely on Cloudflare's free tier. A background engine wakes to read the films, refresh films people are talking about, and pull in new releases.
 
-It runs entirely on Cloudflare's free tier. A background engine wakes every eight minutes to read one more film, refresh films people are talking about, and pull in new releases.
+#### Note on AI
 
-{{< accordion title="What I learned" >}}
-- **What you embed matters more than the model.** Embedding plots matched surface words ("Jobs" for "I hate my job"). Embedding what a film does to you, and asking the question as a feeling, fixed it.
-- **Prompts need taste.** The first AI readings said every film "stirs profound self-reflection". Banning the clichés and showing two examples of the voice I wanted changed everything.
-- **Budgets shape design.** A daily AI allowance meant reading films slowly, saving check-ins even when the model is busy, and tagging them later.
-{{< /accordion >}}
+AI in the system, plays the role of a simple intelligence. It does not take a step towards the humans  autonomy, does not pretend to know the answers. It guides you towards teams and passionate artists that have attempted at it.
 
-{{< button href="https://hexd-7xr.pages.dev/soul-searching" >}}Read how soul searching works{{< /button >}}
+
+
+
+
+
+

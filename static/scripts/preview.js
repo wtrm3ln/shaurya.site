@@ -1,4 +1,4 @@
-// Click any plain image in the page content to see it bigger. No buttons:
+// Click any plain image (or looping video) in the page content to see it bigger. No buttons:
 // scroll or pinch to zoom, drag to pan, double-click to toggle zoom, click the
 // background or press Esc to close. Images that carry data-notes (gallery
 // images with annotations) show their pins. Styles: static/css/preview.css.
@@ -10,7 +10,8 @@
 
   // Plain images only: not links, buttons, the nav, or tiny icons.
   function eligible(img) {
-    if (!img || img.tagName !== 'IMG') return false;
+    if (!img || (img.tagName !== 'IMG' && img.tagName !== 'VIDEO')) return false;
+    if (img.tagName === 'VIDEO' && img.hasAttribute('controls')) return false;
     if (img.closest('a, button, nav, .navigation, header, footer, .project-card, .nda-modal, .cover-scene')) return false;
     if (img.hasAttribute('data-no-preview')) return false;
     var r = img.getBoundingClientRect();
@@ -18,7 +19,7 @@
   }
 
   function mark() {
-    root.querySelectorAll('img').forEach(function (img) {
+    root.querySelectorAll('img, video').forEach(function (img) {
       if (eligible(img)) img.classList.add('is-zoomable');
     });
   }
@@ -27,7 +28,8 @@
 
   // ---- the viewer (built once, on first use) ----
 
-  var pv, stage, canvas, pic, pinsEl;
+  var pv, stage, canvas, pic, vid, pinsEl;
+  var resumeInline = false;
   var cur = null;
   var opener = null;
   var v = { z: 1, fit: 1, max: 3, x: 0, y: 0, nw: 1, nh: 1 };
@@ -46,9 +48,16 @@
     pic.className = 'pv-img';
     pic.alt = '';
     pic.draggable = false;
+    vid = document.createElement('video');
+    vid.className = 'pv-img pv-vid';
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.disablePictureInPicture = true;
+    vid.hidden = true;
     pinsEl = document.createElement('div');
     pinsEl.className = 'pv-pins';
     canvas.appendChild(pic);
+    canvas.appendChild(vid);
     canvas.appendChild(pinsEl);
     pv.appendChild(canvas);
     document.body.appendChild(pv);
@@ -181,18 +190,40 @@
     stopAnimation();
     closeNotes();
 
-    var full = img.dataset.full || img.currentSrc || img.src;
-    var nw = Number(img.dataset.nw) || img.naturalWidth || 1000;
-    var nh = Number(img.dataset.nh) || img.naturalHeight || 1000;
+    var isVid = img.tagName === 'VIDEO';
+    var r0 = img.getBoundingClientRect();
+    var full = isVid ? '' : (img.dataset.full || img.currentSrc || img.src);
+    var nw, nh;
+    if (isVid) {
+      nw = img.videoWidth || 1280;
+      nh = img.videoHeight || Math.round(nw * (r0.height / (r0.width || 1))) || 720;
+    } else {
+      nw = Number(img.dataset.nw) || img.naturalWidth || 1000;
+      nh = Number(img.dataset.nh) || img.naturalHeight || 1000;
+    }
     setNatural(nw, nh);
-    // The thumbnail is already loaded, so show it straight away and swap in the
-    // full-size file once it arrives.
-    pic.src = img.currentSrc || img.src;
-    pic.alt = img.alt || '';
-    buildPins(notesOf(img));
+    pic.hidden = isVid;
+    vid.hidden = !isVid;
+    if (isVid) {
+      // Same clip, picked up where the page one is; the page one rests while
+      // the viewer is open.
+      resumeInline = !img.paused;
+      vid.src = img.currentSrc || img.src;
+      vid.muted = img.muted;
+      try { vid.currentTime = img.currentTime; } catch (e) {}
+      var p = vid.play();
+      if (p && p.catch) p.catch(function () {});
+      img.pause();
+    } else {
+      // The thumbnail is already loaded, so show it straight away and swap in
+      // the full-size file once it arrives.
+      pic.src = img.currentSrc || img.src;
+      pic.alt = img.alt || '';
+    }
+    buildPins(isVid ? [] : notesOf(img));
     computeFit();
 
-    if (full !== pic.src) {
+    if (!isVid && full !== pic.src) {
       var loader = new Image();
       loader.onload = function () {
         if (cur !== img) return;
@@ -229,6 +260,11 @@
 
   function close() {
     if (!cur) return;
+    if (cur.tagName === 'VIDEO') {
+      try { cur.currentTime = vid.currentTime; } catch (e) {}
+      vid.pause();
+      if (resumeInline) { var p = cur.play(); if (p && p.catch) p.catch(function () {}); }
+    }
     var r = cur.getBoundingClientRect();
     pv.classList.remove('is-open');
     pv.setAttribute('aria-hidden', 'true');
@@ -256,7 +292,7 @@
       stage.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1) {
-        drag = { sx: e.clientX, sy: e.clientY, ox: v.x, oy: v.y, moved: false, onImage: e.target === pic };
+        drag = { sx: e.clientX, sy: e.clientY, ox: v.x, oy: v.y, moved: false, onImage: e.target === pic || e.target === vid };
       } else if (pointers.size === 2) {
         var pts = Array.from(pointers.values());
         pinch = { d: dist(pts[0], pts[1]), z: v.z, mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }, x: v.x, y: v.y };
@@ -339,7 +375,7 @@
 
   root.addEventListener('click', function (e) {
     var img = e.target;
-    if (img.tagName === 'IMG' && img.classList.contains('is-zoomable')) open(img);
+    if ((img.tagName === 'IMG' || img.tagName === 'VIDEO') && img.classList.contains('is-zoomable')) open(img);
   });
 
   document.addEventListener('keydown', function (e) {

@@ -22,14 +22,11 @@
 {{ $autoplay := eq (.Get "autoplay") "true" }}
 {{ $loop := eq (.Get "loop") "true" }}
 {{ $muted := or $autoplay (eq (.Get "muted") "true") }}
-<div class="cs-video">
-  <video
-    {{ with $poster }}poster="{{ . }}"{{ end }}
-    {{ if $autoplay }}autoplay playsinline{{ end }}
-    {{ if $loop }}loop{{ end }}
-    {{ if $muted }}muted{{ end }}
-    controls
-    preload="metadata">
-    <source src="{{ $src }}">
-  </video>
-</div>
+{{- $attrs := slice -}}
+{{- with $poster }}{{ $attrs = $attrs | append (printf `poster="%s"` .) }}{{ end -}}
+{{- if $autoplay }}{{ $attrs = $attrs | append "autoplay playsinline" }}{{ end -}}
+{{- if $loop }}{{ $attrs = $attrs | append "loop" }}{{ end -}}
+{{- if $muted }}{{ $attrs = $attrs | append "muted" }}{{ end -}}
+{{- /* single line, no indentation: markdownify (inside col) would otherwise treat it as a code block */ -}}
+{{- $cap := "" }}{{ with .Get "caption" }}{{ $cap = printf "<figcaption>%s</figcaption>" (. | markdownify | plainify) }}{{ end -}}
+<figure class="cs-video"><video {{ delimit $attrs " " | safeHTMLAttr }} preload="metadata"><source src="{{ $src }}"></video>{{ $cap | safeHTML }}</figure>

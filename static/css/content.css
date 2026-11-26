@@ -501,6 +501,7 @@ Geologica uppercase labels and headings, 10px radii.
 }
 
 .cs-figure figcaption,
+.cs-video figcaption,
 .cs-comparison figcaption {
   margin-top: 0.6rem;
   color: color-mix(in srgb, var(--dark) 58%, transparent);
@@ -621,9 +622,10 @@ Geologica uppercase labels and headings, 10px radii.
   gap: 0.9rem;
 }
 
-.cs-persona__avatar {
-  width: 56px;
-  height: 56px;
+.cs-persona .cs-persona__avatar {
+  width: 72px;
+  height: 72px;
+  max-width: none;
   border-radius: 50%;
   object-fit: cover;
   flex: none;

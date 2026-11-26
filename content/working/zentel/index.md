@@ -8,12 +8,12 @@ tags:
   - product-design
 featured: true
 slug: zentel
-description: Reimagining what a telecom company could offer
+description: Reimagining what a telecom company could be
 type: case-study
 messages: view case study
 cover: zentel.svg
 bgColor: "#da2c38"
-draft: true
+draft: false
 span: full
 taggrid:
   - title: "Role"
@@ -22,7 +22,7 @@ taggrid:
     value: "2025"
   - title: "Scope"
     value: "Service and Product Desig"
-weight: 3
+weight: 2
 ---
 #### overview
 # What if your telecom plan helped you navigate the internet better?
@@ -32,6 +32,8 @@ This project was done as a part of a week long design sprint. The brief was inte
 #### DIRECTIONS TAKEN
 
 Research led to these key insights that shaped the final direction of the product
+
+{{< figure src="key-insights.jpg" caption="Research conclusions" >}}
 
 ## The main offering of a telecom company is access to the internet itself
 
@@ -57,6 +59,10 @@ If this sounds familiar, we could be living in a similar period right now. AI, A
 
 I studied this in great detail and created this interactive map on the “history of telecom” for viewing.
 
+{{< figure src="telecom-timeline-site.jpg" caption="Interactive timeline of the history of telecom" >}}
+
+{{< button href="https://telecom-timeline.pages.dev" >}}Open the interactive timeline{{< /button >}}
+
 ## Servco - Telecom companies that manage the service without laying the physical infrastructure
 
 Telecom companies are splitting into entities that run the infrastructure and entities that provide the service to the customers. This gives the opportunity to launch experimental ServCo company with lesser capital investment.
@@ -68,6 +74,88 @@ Telecom companies are splitting into entities that run the infrastructure and en
 ---
 
 Final Design
+
+{{< 2col >}}
+  {{< col >}}
+{{< figure src="brand.jpg" caption="Brand and logo" >}}
+  {{< /col >}}
+  {{< col >}}
+{{< figure src="design-system.jpg" caption="Design system" >}}
+  {{< /col >}}
+{{< /2col >}}
+
+{{< 2col-reverse >}}
+  {{< col >}}
+#### Jen AI
+
+Jen is the plan's AI agent. Call her, text her, or open her page.
+
+**Call Jen.** Say what you need. She books it and tells the family.
+
+**Jen page.** See what she's done and what she needs from you.
+
+**Text Jen.** The same help over chat, when you can't talk.
+
+  {{< /col >}}
+  {{< col >}}
+
+{{< video src="call-jen.mp4" caption="Call Jen" autoplay="true" loop="true" muted="true" >}}
+
+{{< video src="jen-page.mp4" caption="Jen page" autoplay="true" loop="true" muted="true" >}}
+
+{{< video src="text-jen.mp4" caption="Text Jen" autoplay="true" loop="true" muted="true" >}}
+
+  {{< /col >}}
+{{< /2col-reverse >}}
+
+{{< 2col >}}
+  {{< col >}}
+#### Zen
+
+Tools to be more intentional with the internet.
+
+**Focus mode.** One tap changes your internet for the moment.
+
+**Goals.** Set where you want your time to go, and see where it went.
+
+**Shield.** Blocks harmful content and scams before you see them.
+
+  {{< /col >}}
+  {{< col >}}
+
+{{< video src="zen-focus-mode.mp4" caption="Focus mode" autoplay="true" loop="true" muted="true" >}}
+
+{{< video src="zen-goals.mp4" caption="Goals" autoplay="true" loop="true" muted="true" >}}
+
+{{< video src="zen-shield.mp4" caption="Shield" autoplay="true" loop="true" muted="true" >}}
+
+  {{< /col >}}
+{{< /2col >}}
+
+{{< 2col-reverse >}}
+  {{< col >}}
+#### Manage
+
+One person runs the plan for the whole family. This makes it easy.
+
+**Access.** See each member's usage, set limits and filters.
+
+**Devices.** Manage phones, watches and medical devices in one place.
+
+**Permissions.** Share the work of running the plan.
+
+  {{< /col >}}
+  {{< col >}}
+
+{{< video src="manage-access.mp4" caption="Access" autoplay="true" loop="true" muted="true" >}}
+
+{{< video src="manage-devices.mp4" caption="Devices" autoplay="true" loop="true" muted="true" >}}
+
+{{< video src="manage-permissions.mp4" caption="Permissions" autoplay="true" loop="true" muted="true" >}}
+
+  {{< /col >}}
+{{< /2col-reverse >}}
+
 
 ---
 
@@ -85,11 +173,15 @@ As a solo design sprint, I had to alternate between different kinds of design th
 
 A major priority for me at this stage was to understand the overall system of telecom and how it works, while also creating an extensive outcome of a product, considering major states.
 
+{{< figure src="assumptions-map.jpg" caption="Initial assumptions and requirements, mapped on stickies" >}}
+
 ## History of telecom
 
 I began by studying how telecommunications emerged and how humans communicated through the ages.
 
 This research highlighted the fact that telecom has often been the forerunner of growth in how the whole world works. Systems like the postal system, telegraphs, telephones, and cellular have all revolutionised how humans do ***anything and everything***.
+
+{{< figure src="telecom-timeline.jpg" caption="Timeline of telecom" >}}
 
 Along with the timeline, I studied the marketing efforts by telecom companies to understand how they introduced new technological concepts to people. The marketing efforts very transparently highlighted what the companies were working on at that point.
 
@@ -115,6 +207,13 @@ I created an interactive and engaging questionnaire to understand how people use
 
 To obtain deeper insights, the survey naturally became very long, but to avoid fatigue while responding, users were mostly given selection based questions. Rather than just being a research tool, the survey became a way to reflect on how people consumed the internet.
 
+{{< figure src="survey.jpg" caption="Your Digital Life survey" >}}
+
+{{< gallery >}}
+![Survey results](images/survey-charts-1.jpg)
+![Survey results](images/survey-charts-2.jpg)
+{{< /gallery >}}
+
 ### Digitally vulnerable people
 
 Survey and interviews highlighted that kids, and elderly people are more vulnerable to threats, scams, etc. The plan manager wants the ablity to block harmful content for their home. Notes her grandparents' confusion with shared plans and excessive phone use (specifically WhatsApp forwards) as a coping mechanism for loneliness. 
@@ -133,21 +232,35 @@ Family plans need to be more flexible and easier to manage, catering to a wide r
 
 ## Personas
 
-**The Teenager**
-
+{{< persona name="The Teenager" image="persona-teenager.jpg" >}}
 This user is active on social media, prioritizing seamless connectivity and privacy from family members. They are tech-savvy but may require parental oversight on data usage and spending.
+{{< /persona >}}
 
-**The Young Adult**
-
+{{< persona name="The Young Adult" image="persona-young-adult.jpg" >}}
 This user is independent, and budget conscious. They are forward-looking, interested in integrating new technologies like smart home devices into a single, unified plan.
+{{< /persona >}}
 
-**The Adult**
-
+{{< persona name="The Adult" image="persona-adult.jpg" >}}
 This user is a primary plan manager, focused on cost efficiency and ease of management for the entire family. Their main pain points involve the complexities of billing and ensuring the plan meets the diverse needs of all family members.
+{{< /persona >}}
 
-**The Elderly**
-
+{{< persona name="The Elderly" image="persona-elderly.jpg" >}}
 This user struggles with the technical aspects of mobile plans and is susceptible to scams. They rely on their phones for social connection (e.g., WhatsApp forwards) and need simple, secure, and easily understandable services with readily available customer support.
+{{< /persona >}}
+
+## From personas to ideas
+
+The persona mapping and their needs were clubbed together through ideation, and the ideas were organised into a simple, intuitive information architecture.
+
+{{< 2col >}}
+  {{< col >}}
+{{< figure src="ideation.jpg" caption="Ideation" >}}
+  {{< /col >}}
+  {{< col >}}
+{{< figure src="information-architecture.jpg" caption="Information architecture" >}}
+  {{< /col >}}
+{{< /2col >}}
+
 
 
 

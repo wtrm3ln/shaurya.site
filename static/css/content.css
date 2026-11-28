@@ -16,7 +16,7 @@
 
 .case-study-intro .project-name {
   margin: 0 0 0.6rem;
-  color: color-mix(in srgb, var(--dark) 58%, transparent);
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.9rem;
   line-height: 1.25;
@@ -26,7 +26,7 @@
 
 .case-study-intro h1 {
   margin: 0 0 2rem;
-  color: var(--dark);
+  color: var(--ink);
   font-family: "Source Serif 4", serif;
   font-size: clamp(2.4rem, 4.4vw, 3.05rem);
   font-weight: 420;
@@ -89,7 +89,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2rem;
-  color: color-mix(in srgb, var(--themed-secondary) 64%, transparent);
+  color: color-mix(in srgb, var(--ink) 64%, transparent);
 }
 
 .meta-item {
@@ -105,7 +105,7 @@
 }
 
 .meta-value {
-  color: color-mix(in srgb, var(--themed-secondary) 76%, transparent);
+  color: color-mix(in srgb, var(--ink) 76%, transparent);
   font-size: clamp(1rem, 1.7vw, 1.25rem);
   line-height: 1.35;
 }
@@ -121,17 +121,17 @@
   display: grid;
   gap: 0.4rem;
   padding: 0.85rem 1rem;
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: var(--raised);
+  border: 1px solid var(--hairline);
   border-radius: 10px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 var(--tag-highlight),
     inset 0 -6px 10px -6px rgba(0, 0, 0, 0.08),
     0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .info-tag-title {
-  color: color-mix(in srgb, var(--dark) 55%, transparent);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.72rem;
   line-height: 1.2;
@@ -140,7 +140,7 @@
 }
 
 .info-tag-value {
-  color: var(--dark);
+  color: var(--ink);
   font-size: 0.95rem;
   line-height: 1.3;
 }
@@ -241,7 +241,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: color-mix(in srgb, var(--dark) 58%, transparent);
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.82rem;
   line-height: 1.25;
@@ -251,7 +251,7 @@
 
 .case-study-sidebar a:hover {
   background: transparent;
-  color: var(--themed-primary);
+  color: var(--link);
 }
 
 /* Long titles are cut with an ellipsis; on hover the link grows to show the
@@ -265,12 +265,12 @@
   text-overflow: clip;
   margin: -0.15rem -0.4rem;
   padding: 0.15rem 0.4rem;
-  background: var(--white);
+  background: var(--raised);
   border-radius: 4px;
 }
 
 .case-study-sidebar a.active {
-  color: var(--dark);
+  color: var(--ink);
 }
 
 
@@ -291,7 +291,7 @@
   height: auto;
   margin: 1.25rem 0 1.8rem;
   border-radius: 8px;
-  outline: 1px solid rgba(0, 0, 0, 0.1);
+  outline: 1px solid var(--hairline);
 }
 
 .case-study-content img + img {
@@ -320,14 +320,14 @@
 }
 
 .nav-label {
-  color: color-mix(in srgb, var(--dark) 50%, transparent);
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.78rem;
   text-transform: uppercase;
 }
 
 .nav-title {
-  color: var(--dark);
+  color: var(--ink);
 }
 
 .ai-tag {
@@ -335,6 +335,11 @@
   position: relative;
   padding: 0 1px;
   color: #390e6d;
+}
+
+/* The deep purple vanishes on the dark card: lift it with the theme's light. */
+html[data-theme="dark"] .ai-tag:not(:hover) {
+  color: color-mix(in srgb, var(--purple) 50%, var(--light));
 }
 
 /* On hover: gradient text */
@@ -424,13 +429,13 @@ Geologica uppercase labels and headings, 10px radii.
   display: grid;
   gap: 0.5rem;
   padding: 1.1rem 1.2rem;
-  background: var(--white);
+  background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-border);
 }
 
 .cs-metric__value {
-  color: var(--dark);
+  color: var(--ink);
   font-family: "Geologica", sans-serif;
   font-size: clamp(1.8rem, 3vw, 2.4rem);
   font-weight: 420;
@@ -438,7 +443,7 @@ Geologica uppercase labels and headings, 10px radii.
 }
 
 .cs-metric__label {
-  color: color-mix(in srgb, var(--dark) 55%, transparent);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.72rem;
   letter-spacing: 0.02em;
@@ -504,7 +509,7 @@ Geologica uppercase labels and headings, 10px radii.
 .cs-video figcaption,
 .cs-comparison figcaption {
   margin-top: 0.6rem;
-  color: color-mix(in srgb, var(--dark) 58%, transparent);
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.8rem;
   line-height: 1.35;
@@ -524,7 +529,7 @@ Geologica uppercase labels and headings, 10px radii.
   margin: 0;
   background: var(--black);
   border-radius: 0;
-  outline: 1px solid rgba(0, 0, 0, 0.1);
+  outline: 1px solid var(--hairline);
   outline-offset: -1px;
 }
 
@@ -538,7 +543,7 @@ Geologica uppercase labels and headings, 10px radii.
 
 .cs-process__step {
   padding: 0.6rem 1rem;
-  background: var(--white);
+  background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-border);
   font-family: "Geologica", sans-serif;
@@ -548,7 +553,7 @@ Geologica uppercase labels and headings, 10px radii.
 }
 
 .cs-process__arrow {
-  color: color-mix(in srgb, var(--dark) 45%, transparent);
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
   font-size: 1rem;
 }
 
@@ -578,13 +583,13 @@ Geologica uppercase labels and headings, 10px radii.
   top: 0.15rem;
   width: 12px;
   height: 12px;
-  background: var(--white);
+  background: var(--raised);
   border: 2px solid var(--themed-primary);
   border-radius: 50%;
 }
 
 .cs-timeline__date {
-  color: color-mix(in srgb, var(--dark) 55%, transparent);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.72rem;
   text-transform: uppercase;
@@ -611,7 +616,7 @@ Geologica uppercase labels and headings, 10px radii.
 /* ---- persona : profile card ---- */
 .cs-persona {
   padding: 1.3rem 1.4rem;
-  background: var(--white);
+  background: var(--raised);
   border-radius: 12px;
   box-shadow: var(--shadow-border);
 }
@@ -637,14 +642,14 @@ Geologica uppercase labels and headings, 10px radii.
 }
 
 .cs-persona__name {
-  color: var(--dark);
+  color: var(--ink);
   font-family: "Geologica", sans-serif;
   font-size: 1.1rem;
   line-height: 1.15;
 }
 
 .cs-persona__role {
-  color: color-mix(in srgb, var(--dark) 55%, transparent);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.72rem;
   text-transform: uppercase;
@@ -659,7 +664,7 @@ Geologica uppercase labels and headings, 10px radii.
 
 /* ---- accordion : expandable section ---- */
 .cs-accordion {
-  background: var(--white);
+  background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-border);
   overflow: hidden;
@@ -667,7 +672,7 @@ Geologica uppercase labels and headings, 10px radii.
 }
 
 .cs-accordion:hover {
-  background: color-mix(in srgb, var(--white) 95%, var(--dark));
+  background: color-mix(in srgb, var(--raised) 95%, var(--ink));
 }
 
 .cs-accordion__summary {
@@ -676,7 +681,7 @@ Geologica uppercase labels and headings, 10px radii.
   justify-content: space-between;
   gap: 1rem;
   padding: 0.95rem 1.2rem;
-  color: var(--dark);
+  color: var(--ink);
   font-family: "Geologica", sans-serif;
   font-size: 0.85rem;
   text-transform: uppercase;
@@ -689,7 +694,7 @@ Geologica uppercase labels and headings, 10px radii.
 
 .cs-accordion__icon {
   display: inline-block;
-  color: color-mix(in srgb, var(--dark) 55%, transparent);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-size: 1.1rem;
   line-height: 1;
   transition: transform 0.2s ease;
@@ -713,10 +718,10 @@ Geologica uppercase labels and headings, 10px radii.
   gap: 0.5rem;
   margin: 0.3rem 0.5rem 0.3rem 0;
   padding: 0.6rem 1.1rem;
-  background: var(--white);
+  background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-border);
-  color: var(--dark);
+  color: var(--ink);
   font-family: "Geologica", sans-serif;
   font-size: 0.82rem;
   text-transform: uppercase;
@@ -725,13 +730,13 @@ Geologica uppercase labels and headings, 10px radii.
 }
 
 .cs-button:hover {
-  background: var(--white);
+  background: var(--raised);
   box-shadow: var(--shadow-border-hover);
   transform: translateY(-1px);
 }
 
 .cs-button__icon {
-  color: color-mix(in srgb, var(--dark) 55%, transparent);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
 }
 
 @media (max-width: 760px) {
@@ -855,7 +860,7 @@ Geologica uppercase labels and headings, 10px radii.
 .md-caption {
   display: block;
   margin: 0.6rem 0 1.8rem;
-  color: color-mix(in srgb, var(--dark) 58%, transparent);
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.8rem;
   line-height: 1.35;

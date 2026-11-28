@@ -82,7 +82,7 @@
 .project-list a {
   display: block;
   text-decoration: none;
-  color: var(--dark);
+  color: var(--ink);
 }
 
 .project-list a:hover {
@@ -104,7 +104,7 @@
   /* `font: inherit` pulls the body's 300 weight; anchors use 400, so match it
      here — otherwise the bold title renders lighter on NDA cards than on links. */
   font-weight: 400;
-  color: var(--dark);
+  color: var(--ink);
 }
 
 .project-content {
@@ -139,7 +139,7 @@
 }
 
 .project-card b {
-  color: var(--dark);
+  color: var(--ink);
 }
 
 .project-meta {
@@ -165,7 +165,7 @@
 
 .tag-pill {
   padding: 0.2rem 0.55rem;
-  background: #e8e8e8;
+  background: var(--chip);
   border-radius: 999px;
   font-size: 0.85em;
 }
@@ -242,8 +242,8 @@
   overflow-y: auto;
   overflow-x: hidden;
   border-radius: 20px;
-  background: var(--white);
-  color: var(--dark);
+  background: var(--surface);
+  color: var(--ink);
   box-shadow:
     rgba(50, 50, 93, 0.25) 0px 50px 100px -20px,
     rgba(0, 0, 0, 0.3) 0px 30px 60px -30px;
@@ -315,7 +315,7 @@
   margin-bottom: 0.9rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--themed-primary) 16%, transparent);
-  color: var(--themed-primary);
+  color: var(--link);
   font-family: "Geologica", sans-serif;
   font-size: 0.7rem;
   text-transform: uppercase;
@@ -324,7 +324,7 @@
 
 .nda-detail .project-name {
   margin: 0 0 0.5rem;
-  color: color-mix(in srgb, var(--dark) 58%, transparent);
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
   font-family: "Geologica", sans-serif;
   font-size: 0.85rem;
   text-transform: uppercase;
@@ -332,7 +332,7 @@
 
 .nda-detail__headline {
   margin: 0 0 1.25rem;
-  color: var(--dark);
+  color: var(--ink);
   font-family: "Geologica", sans-serif;
   font-size: clamp(1.6rem, 4vw, 2.2rem);
   font-weight: 420;
@@ -347,7 +347,7 @@
 }
 
 .nda-detail__content {
-  color: var(--dark);
+  color: var(--ink);
 }
 
 .nda-detail__content img {
@@ -359,7 +359,7 @@
   margin: 1.25rem 0 0;
   padding-top: 1.25rem;
   border-top: 1px solid var(--gray);
-  color: color-mix(in srgb, var(--dark) 70%, transparent);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
   font-size: 0.95em;
 }
 

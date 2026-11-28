@@ -25,6 +25,28 @@
     --themed-primary: var(--orange);
     --themed-secondary: var(--dark);
 
+    /* Surfaces and text that change with the time of day. Only these swap in
+       dark mode (see the html[data-theme="dark"] block below); the coloured
+       page, links and every other colour above stay exactly as they are.
+         --surface  the card / modal background (was white)
+         --raised   cards sitting on the card (metrics, buttons, tags)
+         --ink      body text (was --dark)
+         --ink-bold bold text (was --black)
+         --link     link colour (--link-base); dark mode lightens it only if it can't be read
+         --chip     pale pills (tags)
+         --hairline faint outline around images and tags */
+    --surface: var(--white);
+    --raised: var(--white);
+    --ink: var(--dark);
+    --ink-bold: var(--black);
+    --link-base: var(--themed-primary);
+    --link: var(--link-base);
+    --chip: #e8e8e8;
+    --hairline: rgba(0, 0, 0, 0.1);
+    --tag-highlight: rgba(255, 255, 255, 0.9);
+    --link-hover-bg: var(--yellow-10);
+    --link-active-bg: var(--yellow-20);
+
     /* Content width. The white card keeps its normal size; what sits inside it
        (and the header text) is held to --content-max and centred once
        there's room. --pad-x is the minimum side padding inside
@@ -46,6 +68,40 @@
         0px 0px 0px 1px rgba(0, 0, 0, 0.08),
         0px 1px 2px -1px rgba(0, 0, 0, 0.08),
         0px 2px 4px 0px rgba(0, 0, 0, 0.06);
+}
+
+/* ==========================================
+DARK MODE
+Switched on by the visitor's local time (7pm–7am, see
+partials/theme-init.html). The white card and its dark text trade places,
+using only the site's own --dark and --light. The coloured page behind the
+card, the links and every accent colour are untouched.
+========================================== */
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --surface: var(--dark);
+    --raised: color-mix(in srgb, var(--dark) 90%, var(--white));
+    --ink: var(--light);
+    --ink-bold: var(--white);
+    --chip: color-mix(in srgb, var(--light) 16%, transparent);
+    --hairline: rgba(255, 255, 255, 0.14);
+    --tag-highlight: rgba(255, 255, 255, 0.07);
+    --gray: rgba(255, 255, 255, 0.12);
+
+    /* The pale yellow link highlights would glare on a dark card; the same
+       yellow, laid on the card as a tint, keeps the accent. */
+    --link-hover-bg: color-mix(in srgb, var(--yellow) 22%, transparent);
+    --link-active-bg: color-mix(in srgb, var(--yellow) 34%, transparent);
+
+    --shadow-border:
+        0px 0px 0px 1px rgba(255, 255, 255, 0.1),
+        0px 1px 2px -1px rgba(0, 0, 0, 0.3),
+        0px 2px 4px 0px rgba(0, 0, 0, 0.2);
+    --shadow-border-hover:
+        0px 0px 0px 1px rgba(255, 255, 255, 0.16),
+        0px 1px 2px -1px rgba(0, 0, 0, 0.35),
+        0px 2px 4px 0px rgba(0, 0, 0, 0.25);
 }
 
 /* Crisper, thinner text rendering on macOS */
@@ -107,7 +163,7 @@ BASE STYLES
 strong,
 b {
   font-weight: 500;
-  color: var(--black);
+  color: var(--ink-bold);
 }
 
 /* ==========================================
@@ -122,7 +178,7 @@ h1,
 h2,
 h3,
 h5 {
-  color: var(--dark);
+  color: var(--ink);
   font-family: "Geologica", sans-serif;
   font-weight: 420;
   letter-spacing: 0;
@@ -158,7 +214,7 @@ h4 {
   opacity: 0.5;
   text-wrap: balance;
   margin: 3rem 0 1rem;
-  color: var(--dark);
+  color: var(--ink);
 
 }
 
@@ -224,27 +280,27 @@ a {
   text-decoration: underline;
   text-decoration-style: wavy ;
   text-decoration-color: var(--gray);
-  color: var(--themed-primary);
+  color: var(--link);
   text-underline-offset: 3px;
 }
 
 a:hover {
-  background-color: var(--yellow-10);
-  text-decoration-color: var(--themed-primary);
+  background-color: var(--link-hover-bg);
+  text-decoration-color: var(--link);
 }
 
 .navigation a.active {
-  background-color: var(--yellow-20);
-  text-decoration-color: var(--themed-primary);
+  background-color: var(--link-active-bg);
+  text-decoration-color: var(--link);
 }
 
 img {
   max-width: 100%;
   height: auto;
   /* Subtle neutral outline gives images consistent depth against the
-     white surfaces. Pure black at low opacity — never a tinted neutral.
+     card (black at low opacity on white, white at low opacity on dark).
      Inset offset so it doesn't change layout size. */
-  outline: 1px solid rgba(0, 0, 0, 0.1);
+  outline: 1px solid var(--hairline);
   outline-offset: -1px;
 }
 
@@ -351,7 +407,7 @@ html.is-page-fading .main-content > *:not(.navigation) {
     border-bottom: 1px solid transparent;
     transition: color 0.3s ease, border-color 0.4s ease;
     margin-bottom: 2rem;
-    background-color: var(--white);
+    background-color: var(--surface);
     z-index: 99;
     flex-wrap: wrap;
 }
@@ -448,12 +504,12 @@ MAIN CONTENT
 
 .main-content{
     border-radius: 20px;
-    background: var(--white);
+    background: var(--surface);
     min-height: 100vh;
     margin: 0 var(--gutter);
     border-top: 3px solid var(--gray);;
     padding: 0 var(--card-pad-x) 2em;
-    color: var(--dark);
+    color: var(--ink);
     z-index: 50;
     box-shadow: rgba(50, 50, 93, 0.15) 0px 50px 100px 20px, rgba(0, 0, 0, 0.1) 0px 30px 60px -30px, rgba(10, 37, 64, 0.35) 0px -2px 6px 0px inset;
     transition-property: margin, border-radius, transform, padding;
@@ -492,7 +548,10 @@ FOOTER
 footer {
   margin: 0 var(--gutter);
   padding: 2em 0;
-  color: var(--themed-secondary);
+  /* --footer-ink is picked by theme.js to clear the contrast target against
+     whatever colour the page is (a project's own bgColor can be near-black).
+     The fallback is the page's secondary colour, as before. */
+  color: var(--footer-ink, var(--themed-secondary));
   z-index: 10;
 }
 
@@ -504,12 +563,17 @@ footer a {
 /* The hover highlight is always the light yellow, so the text goes dark to
    stay readable even when the secondary colour is light. */
 footer a:hover {
+  background-color: var(--yellow-10);
   color: var(--dark);
   text-decoration-color: currentColor;
 }
 
-footer h4 {
+/* Footer text stays fully opaque -- the dimmed heading / "last updated"
+   opacities used elsewhere are what made it hard to read on dark pages. */
+footer h4,
+footer .light-text {
   color: inherit;
+  opacity: 1;
 }
 
 .footer-head {
@@ -543,7 +607,7 @@ footer h4 {
 .footer-bottom {
   margin: 1rem auto 0;
   padding-top: 2rem;
-  border-top: 1px solid color-mix(in srgb, var(--themed-secondary) 25%, transparent);
+  border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   font-size: 0.9rem;
   display: flex;
   align-items: center;

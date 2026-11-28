@@ -25,6 +25,10 @@
   color: #6b6b6b;
 }
 
+html[data-theme="dark"] .gallery-head p {
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+
 .gallery-empty {
   color: #a9a9a9;
   padding: 4rem 0;

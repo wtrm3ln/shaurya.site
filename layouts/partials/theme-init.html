@@ -1,0 +1,17 @@
+<!-- Dark mode follows the visitor's local clock: dark from 7pm to 7am.
+     Runs in <head>, before the stylesheet paints, so a night-time visit never
+     flashes white first. Re-checks every minute so a tab left open across
+     7am / 7pm switches by itself. The colours live in global.css under
+     html[data-theme="dark"]. -->
+<script>
+(function () {
+  var root = document.documentElement;
+  function apply() {
+    var h = new Date().getHours();
+    var theme = (h >= 19 || h < 7) ? 'dark' : 'light';
+    if (root.getAttribute('data-theme') !== theme) root.setAttribute('data-theme', theme);
+  }
+  apply();
+  setInterval(apply, 60000);
+})();
+</script>

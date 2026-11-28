@@ -675,6 +675,10 @@ Geologica uppercase labels and headings, 10px radii.
   background: color-mix(in srgb, var(--raised) 95%, var(--ink));
 }
 
+html[data-theme="dark"] .cs-accordion:hover {
+  background: color-mix(in srgb, var(--link) 14%, var(--raised));
+}
+
 .cs-accordion__summary {
   display: flex;
   align-items: center;
@@ -733,6 +737,10 @@ Geologica uppercase labels and headings, 10px radii.
   background: var(--raised);
   box-shadow: var(--shadow-border-hover);
   transform: translateY(-1px);
+}
+
+html[data-theme="dark"] .cs-button:hover {
+  background: color-mix(in srgb, var(--link) 14%, var(--raised));
 }
 
 .cs-button__icon {

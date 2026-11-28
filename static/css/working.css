@@ -27,7 +27,7 @@
 }
 
 .project-card:hover {
-  background-color: var(--gray);
+  background-color: var(--hover-bg, var(--gray));
   box-shadow: var(--shadow-border-hover);
 }
 

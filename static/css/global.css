@@ -99,10 +99,12 @@ html[data-theme="dark"] {
        inside the card (links, tags, badges) keep their bright colours. */
     --page: color-mix(in srgb, var(--page-raw) calc(var(--tone) * 100%), black);
 
-    /* The pale yellow link highlights would glare on a dark card; the same
-       yellow, laid on the card as a tint, keeps the accent. */
-    --link-hover-bg: color-mix(in srgb, var(--yellow) 22%, transparent);
-    --link-active-bg: color-mix(in srgb, var(--yellow) 34%, transparent);
+    /* Highlights and hover states take the theme colour too: the pale yellow
+       would glare on a dark card, so each is the page's own link colour laid
+       on the card as a tint. */
+    --link-hover-bg: color-mix(in srgb, var(--link) 16%, transparent);
+    --link-active-bg: color-mix(in srgb, var(--link) 26%, transparent);
+    --hover-bg: color-mix(in srgb, var(--link) 14%, transparent);
 
     --shadow-border:
         0px 0px 0px 1px rgba(255, 255, 255, 0.1),
@@ -367,6 +369,13 @@ body::after {
   color: var(--themed-secondary);
 }
 
+/* The theme pair can be dark-on-dark here (e.g. the grey theme), so selection
+   uses the readable link colour with the card colour as its text. */
+html[data-theme="dark"] ::selection {
+  background-color: var(--link);
+  color: var(--surface);
+}
+
 hr {
   border: none;
   border-top: 1px solid var(--gray);
@@ -589,6 +598,13 @@ footer a:hover {
   background-color: var(--yellow-10);
   color: var(--dark);
   text-decoration-color: currentColor;
+}
+
+/* In dark mode the footer highlight is a tint of the footer's own text colour
+   rather than pale yellow, so the text keeps its colour on hover. */
+html[data-theme="dark"] footer a:hover {
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+  color: inherit;
 }
 
 /* Footer text stays fully opaque -- the dimmed heading / "last updated"

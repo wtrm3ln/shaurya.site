@@ -43,7 +43,7 @@ The plans are just a product that does it, but at it’s core, the value a telec
 
 The internet is no longer a novel idea, or a niche thing used by the few. It is an essential part of life, but the structure of it has still remained the same, a huge interconnected web of services and sometimes - dangerous content. Living without the internet becomes more and more impossible every passing year, and companies understand that, and capitalise on that, often to the detriment of their own users.
 
-More and more people are discontent with the role the internet plays in their lives. A telecom service that provides people with the tools to let them be intentional with the internet is something many users would prefer. Telecom is the layer that serves content to the users. A premium telecom service could offer controls that may seem too novel. Blocking content at a telecom level, managing internet usage, buying into a plan for your specific internet persona (eg - just basics, digital nomad, essentials only liek banking, govt services, etc)
+More and more people are discontent with the role the internet plays in their lives. A telecom service that provides people with the tools to let them be intentional with the internet is something many users would prefer. Telecom is the layer that serves content to the users. A premium telecom service could offer controls that may seem too novel. 
 
 ## Historically, telecom companies have been the final frontier of tech
 

@@ -47,6 +47,12 @@
     --link-hover-bg: var(--yellow-10);
     --link-active-bg: var(--yellow-20);
 
+    /* The coloured page behind the card. --page-raw is the theme colour (a
+       case study can set its own); dark mode blends it toward black. */
+    --page-raw: var(--themed-primary);
+    --page: var(--page-raw);
+    --tone: 0.55; /* dark mode keeps this share of the colour's brightness */
+
     /* Content width. The white card keeps its normal size; what sits inside it
        (and the header text) is held to --content-max and centred once
        there's room. --pad-x is the minimum side padding inside
@@ -89,6 +95,10 @@ html[data-theme="dark"] {
     --tag-highlight: rgba(255, 255, 255, 0.07);
     --gray: rgba(255, 255, 255, 0.12);
 
+    /* Dark variants of the theme colours: the same hue, deeper. Accents
+       inside the card (links, tags, badges) keep their bright colours. */
+    --page: color-mix(in srgb, var(--page-raw) calc(var(--tone) * 100%), black);
+
     /* The pale yellow link highlights would glare on a dark card; the same
        yellow, laid on the card as a tint, keeps the accent. */
     --link-hover-bg: color-mix(in srgb, var(--yellow) 22%, transparent);
@@ -102,6 +112,19 @@ html[data-theme="dark"] {
         0px 0px 0px 1px rgba(255, 255, 255, 0.16),
         0px 1px 2px -1px rgba(0, 0, 0, 0.35),
         0px 2px 4px 0px rgba(0, 0, 0, 0.25);
+}
+
+/* The home page's pixel header is drawn on a canvas in the raw theme colour;
+   dimming it by the same share matches --page exactly (and dims the pixel
+   dissolve with it). Its text goes light -- scroller.js sets the inline
+   colour per theme, hence !important. */
+html[data-theme="dark"] .pixel-canvas {
+    filter: brightness(var(--tone));
+}
+
+html[data-theme="dark"] .heading-content,
+html[data-theme="dark"] .heading-content #content {
+    color: var(--light) !important;
 }
 
 /* Crisper, thinner text rendering on macOS */
@@ -312,7 +335,7 @@ body {
     font-family: "Geologica", sans-serif;
     font-weight: 300;
     font-style: normal;
-    background-color: var(--themed-primary);
+    background-color: var(--page);
     margin: 0;
     font-size: 17px;
     position: relative;

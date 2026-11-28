@@ -27,11 +27,23 @@
   probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
   root.appendChild(probe);
 
+  // Colours like color-mix() come back from getComputedStyle in the modern
+  // color(srgb ...) form, so a 1x1 canvas does the final conversion to rgb.
+  var px = document.createElement('canvas');
+  px.width = px.height = 1;
+  var pxCtx = px.getContext('2d', { willReadFrequently: true });
+
   function resolve(value) {
     probe.style.color = '';
     probe.style.color = value;
-    var m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(getComputedStyle(probe).color);
-    return m ? { r: +m[1], g: +m[2], b: +m[3] } : null;
+    var computed = getComputedStyle(probe).color;
+    if (!computed) return null;
+    pxCtx.clearRect(0, 0, 1, 1);
+    pxCtx.fillStyle = '#000';
+    pxCtx.fillStyle = computed;
+    pxCtx.fillRect(0, 0, 1, 1);
+    var d = pxCtx.getImageData(0, 0, 1, 1).data;
+    return { r: d[0], g: d[1], b: d[2] };
   }
 
   function luminance(c) {

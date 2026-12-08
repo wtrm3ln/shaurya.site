@@ -42,7 +42,7 @@ That text is turned into a point on a map of meaning, where things that feel ali
 
 Then people take over. Every check-in adds what a film woke in someone and where they were in life, so over time a film's soul is mostly written by the people it reached.
 
-![](tempimageofxssj.jpg "A moment you look for, and films that meet you there")
+![](tempimagen8ojhd.jpg "A moment you look for, and films that meet you there")
 #### Soul Searching
 Instead of looking for a movie through its plot,  you can find a movie by the deeper qualities of it, the feelings it evokes, the moment it was made for.
 

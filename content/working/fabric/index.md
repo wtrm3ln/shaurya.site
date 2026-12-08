@@ -5,15 +5,14 @@ tags: [ux, product design, ]
 featured: true
 slug: "fabric"
 description: "Building the platform for humans to collaborate with AI agents on critical work at enterprises. "
-type: "nda"
+type: "case-study"
 cover: cover.gif
-messages:
-  - "view overview"
-  - "agentsss!!"
-ndaBadge: "Confidential"
-ndaNote: "This one's under wraps — reach out for the story."
 weight: 4
+bgColor: "#ffffff"
 ---
 
-### Agents are invading the workplace
-But can we rely on them?
+### Agents are invading the workplace, but can we rely on them?
+
+Topaz Fabric is the platform for people to collaborate with AI agents on critical work at enterprises. I initiated the modernization track of the platform. 
+
+Under NDA.

@@ -48,6 +48,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@100..900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
      {{ block "page-head" . }}{{ end }}
+    <!-- In <head>, after the colours are set: it adjusts the link colour for
+         contrast, and doing that after the navbar has drawn makes it flicker. -->
+    <script src="/scripts/theme.js?v={{ (os.Stat "static/scripts/theme.js").ModTime.Unix }}"></script>
 </head>
 <body>
     <!-- Full-page pixel background. Lives directly under <body> (not inside
@@ -82,7 +85,6 @@
 
     {{ partial "footer.html" . }}
 
-    <script src="/scripts/theme.js?v={{ (os.Stat "static/scripts/theme.js").ModTime.Unix }}"></script>
     <script src="/scripts/scroller.js?v={{ (os.Stat "static/scripts/scroller.js").ModTime.Unix }}"></script>
     <script src="/scripts/expander.js?v={{ (os.Stat "static/scripts/expander.js").ModTime.Unix }}"></script>
 

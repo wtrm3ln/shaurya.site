@@ -3,6 +3,7 @@ title: resume
 draft: false
 layout: "expanded"
 ---
+#### Resume
 {{< 2col >}}
   {{< col >}}
 
@@ -77,12 +78,20 @@ Marketing campaigns for GreenLam, VH1, Daikin and Glance.
   {{< /col >}}
 {{< /2col >}}
 
-
+{{< 2col >}}
+  {{< col >}}
 #### Education
 
 BDes, Product Design 2021 - 2025
 
 Atlas Skilltech University
+  {{< /col >}}
+  {{< col >}}
+
+  {{< /col >}}
+{{< /2col >}}
+
+
 
 
 </div>

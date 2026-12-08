@@ -314,12 +314,16 @@
   padding: 0.25rem 0.6rem;
   margin-bottom: 0.9rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--themed-primary) 16%, transparent);
+  background: color-mix(in srgb, var(--link) 16%, transparent);
   color: var(--link);
   font-family: "Geologica", sans-serif;
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+html[data-theme="dark"] .nda-badge {
+  background: color-mix(in srgb, var(--link) 16%, black);
 }
 
 .nda-detail .project-name {

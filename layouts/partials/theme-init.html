@@ -15,3 +15,50 @@
   setInterval(apply, 60000);
 })();
 </script>
+
+<!-- The site colour: picked once, then carried from page to page. Pulling the
+     home header or reloading picks another. Case studies are left alone, they
+     use their own bgColor. This is the one list of theme colours. -->
+{{ if ne .Type "case-study" }}
+<script>
+(function () {
+  var colors = [
+    ['#FF6542', '#000000'],
+    ['#E80051', '#FFFFFF'],
+    ['#F6AD00', '#000000'],
+    ['#009B72', '#000000'],
+    ['#393939', '#FFFFED'],
+    ['#9747FF', '#000000'],
+    ['#0017E8', '#FFFFED'],
+    ['#FF12AF', '#000000']
+  ];
+  window.siteColors = colors;
+
+  function stored() {
+    try { return JSON.parse(sessionStorage.getItem('siteColor')); } catch (e) { return null; }
+  }
+  function apply(pair) {
+    document.documentElement.style.setProperty('--themed-primary', pair[0]);
+    document.documentElement.style.setProperty('--themed-secondary', pair[1]);
+  }
+
+  var entry = performance.getEntriesByType('navigation')[0];
+  var pair = (entry && entry.type === 'reload') ? null : stored();
+  if (!pair) {
+    pair = colors[Math.floor(Math.random() * colors.length)];
+    sessionStorage.setItem('siteColor', JSON.stringify(pair));
+  }
+  apply(pair);
+
+  // Back/forward can restore a page still wearing an older colour.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && stored()) apply(stored());
+  });
+})();
+</script>
+{{ end }}
+
+<!-- Which pages are full screen, so expander.js knows how to animate to them. -->
+{{ $full := slice }}
+{{ range site.Pages }}{{ if in (slice "expanded" "gallery") .Layout }}{{ $full = $full | append .RelPermalink }}{{ end }}{{ end }}
+<script>window.siteFullPages = {{ $full }};</script>

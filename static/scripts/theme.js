@@ -5,21 +5,26 @@
 //     bgColor on case studies (some very dark). The footer ink is picked so it
 //     always clears the contrast target, preferring the page's own secondary
 //     colour when that is already readable.
-//  2. In dark mode, links use the page's primary colour on the dark card.
-//     Colours that would disappear there (the blue theme, the dark-grey theme)
-//     are lightened just enough to read; colours that already read are left
-//     exactly as they are.
+//  2. Links (and everything else drawn in the page's primary colour: selected
+//     text, badges, hover states) are held to WCAG AAA, 7:1, against every
+//     background they can sit on. The theme colour is darkened (light mode) or
+//     lightened (dark mode) just enough, keeping its hue; colours that already
+//     clear 7:1 are left exactly as they are.
 //
 // Re-runs whenever the theme colour changes (scroller.js sets it when the
 // header is pulled) and whenever dark mode switches on or off.
 (function () {
   var root = document.documentElement;
 
-  // Footer text is smaller than a heading, so aim for WCAG AA (4.5) plus a
-  // little headroom for the paper texture that multiplies over the page.
-  var FOOTER_TARGET = 5;
-  // Links get the same ~3:1 the site's default orange already sits at on white.
-  var LINK_TARGET = 3;
+  // WCAG AAA for normal-size text. Footer ink can only be the theme's own
+  // darks and lights, so on a mid-tone page the best of them is used if none
+  // reaches 7.
+  var FOOTER_TARGET = 7;
+  var LINK_TARGET = 7;
+  // The blends global.css puts behind highlighted / hovered links and badges
+  // in dark mode (color-mix(link N%, black)); in light mode a badge is the link
+  // colour at 16% over the card.
+  var HOVER_MIX = 0.16, ACTIVE_MIX = 0.28, BADGE_MIX = 0.16;
 
   // A hidden element lets the browser resolve any CSS colour (including
   // var(--themed-primary)) to plain rgb() for us.
@@ -94,6 +99,7 @@
   }
 
   function syncFooterInk() {
+    if (!document.body) return; // still in <head>; runs again once it exists
     var bg = resolve(getComputedStyle(document.body).backgroundColor);
     if (!bg) return;
 
@@ -115,23 +121,52 @@
     root.style.setProperty('--footer-ink', pick.value);
   }
 
-  function syncLink() {
-    if (root.getAttribute('data-theme') !== 'dark') {
-      root.style.removeProperty('--link');
-      return;
-    }
-    var surface = resolve('var(--surface)');
-    var primary = resolve('var(--link-base)');
-    if (!surface || !primary) return;
+  // color-mix(in srgb, a pct%, b): a plain per-channel blend.
+  function mix(a, b, pct) {
+    return {
+      r: a.r * pct + b.r * (1 - pct),
+      g: a.g * pct + b.g * (1 - pct),
+      b: a.b * pct + b.b * (1 - pct)
+    };
+  }
 
-    if (contrast(primary, surface) >= LINK_TARGET) {
+  function syncLink() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    var surface = resolve('var(--surface)');
+    var raised = resolve('var(--raised)');
+    var base = resolve('var(--link-base)');
+    if (!surface || !raised || !base) return;
+    var black = { r: 0, g: 0, b: 0 };
+
+    // Every background the link colour can end up on.
+    var lightHover = resolve('var(--yellow-10)');
+    var lightActive = resolve('var(--yellow-20)');
+    function backgrounds(link) {
+      return [
+        surface,
+        raised,
+        dark ? mix(link, black, HOVER_MIX) : lightHover,
+        dark ? mix(link, black, ACTIVE_MIX) : lightActive,
+        dark ? mix(link, black, BADGE_MIX) : mix(link, surface, BADGE_MIX)
+      ];
+    }
+    function worst(link) {
+      return backgrounds(link).reduce(function (min, bg) {
+        return Math.min(min, contrast(link, bg));
+      }, Infinity);
+    }
+
+    if (worst(base) >= LINK_TARGET) {
       root.style.removeProperty('--link');
       return;
     }
-    var hsl = rgbToHsl(primary);
-    var current = primary;
-    for (var i = 0; i < 100 && contrast(current, surface) < LINK_TARGET && hsl.l < 0.98; i++) {
-      hsl.l += 0.01;
+    // Same hue and saturation; only lightness moves: up on the dark card,
+    // down on the light one.
+    var hsl = rgbToHsl(base);
+    var step = dark ? 0.005 : -0.005;
+    var current = base;
+    for (var i = 0; i < 200 && worst(current) < LINK_TARGET && hsl.l + step > 0 && hsl.l + step < 1; i++) {
+      hsl.l += step;
       current = hslToRgb(hsl);
     }
     root.style.setProperty('--link', css(current));
@@ -163,6 +198,6 @@
     if (key !== last) { last = key; sync(); }
   }).observe(root, { attributes: true, attributeFilter: ['style', 'data-theme'] });
 
-  syncFooterInk();
   syncLink();
+  document.addEventListener('DOMContentLoaded', syncFooterInk);
 })();

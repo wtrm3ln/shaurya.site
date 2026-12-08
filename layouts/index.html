@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="/css/working.css">
 {{ end }} {{ define "header-content" }}
 <div class="heading-content" id="mainHeader">
-    <div id="content" class="reveal">
+    <div id="content" class="reveal-together">
         <span class="heading-quote" id="heading">{{ .Site.Data.site.home.tagline }}</span>
         <script type="application/json" id="taglines">{{ with .Site.Data.site.home.taglines }}{{ . | jsonify | safeJS }}{{ else }}[]{{ end }}</script>
         <p>{{ .Site.Data.site.home.subtitle }}</p>

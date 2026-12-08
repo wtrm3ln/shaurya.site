@@ -742,6 +742,379 @@ async function saveSite({ data }) {
   return { mtime: stat.mtimeMs };
 }
 
+// ---- saves (saves.shaurya.site) -------------------------------------------
+//
+// Saves are an Are.na-style board: groups (categories.json) holding blocks
+// (items.json). They live in their own repo, saves-data, which the saves site
+// reads straight from GitHub, so publishing saves is just a push there.
+//
+// A block is { title, url } (a link), { text } (a note) or { image } (a picture
+// in saves-data/images/), plus `categories` (the ids of its groups) and
+// optional `note` and `added`. Unknown fields are kept as they are.
+
+const SAVES_ROOT = path.resolve(arg('saves') || path.join(ROOT, '..', 'saves-data'));
+const SAVES_SITE = path.resolve(arg('saves-site') || path.join(ROOT, '..', 'saves'));
+const SAVES_LIVE = 'https://saves.shaurya.site';
+const SAVES_FILES = ['categories.json', 'items.json'];
+const SAVES_IMAGES = 'images';
+const SAVES_IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif']);
+const savesGit = (...args) => run('git', args, { cwd: SAVES_ROOT, env: GIT_ENV });
+const isSavesPath = (p) => SAVES_FILES.includes(p) || p.startsWith(`${SAVES_IMAGES}/`);
+
+async function savesStatus() {
+  const [status, ahead] = await Promise.all([
+    savesGit('status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames'),
+    savesGit('rev-list', '--count', '@{u}..HEAD'),
+  ]);
+  const files = [];
+  for (const entry of status.stdout.split('\0')) {
+    if (!entry) continue;
+    const code = entry.slice(0, 2);
+    const p = entry.slice(3);
+    if (!isSavesPath(p)) continue;
+    let state = 'changed';
+    if (code === '??' || code[0] === 'A') state = 'new';
+    else if (code.includes('D')) state = 'deleted';
+    files.push({ path: p, status: state });
+  }
+  return { files, ahead: ahead.code === 0 ? Number(ahead.stdout.trim()) : 0, gitOk: status.code === 0, gitError: status.stderr.trim() };
+}
+
+async function readSavesFile(name, fallback) {
+  try {
+    return JSON.parse(await fsp.readFile(path.join(SAVES_ROOT, name), 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return fallback;
+    throw new UserError(`saves-data/${name} isn't valid JSON: ${err.message}`);
+  }
+}
+
+// `sync` grabs saves added elsewhere (the /add page, GitHub) first, but only
+// when nothing here is waiting to be published, so it can never clash.
+async function readSaves({ sync } = {}) {
+  if (!(await exists(path.join(SAVES_ROOT, 'items.json')))) {
+    return { missing: true, folder: SAVES_ROOT };
+  }
+  let synced = false;
+  if (sync) {
+    const status = await savesStatus();
+    if (status.gitOk && !status.files.length && !status.ahead) {
+      const pull = await run('git', ['pull', '--ff-only', '-q'], { cwd: SAVES_ROOT, env: GIT_ENV, timeout: 15000 });
+      synced = pull.code === 0;
+    }
+  }
+  const [groups, blocks, status] = await Promise.all([
+    readSavesFile('categories.json', []),
+    readSavesFile('items.json', []),
+    savesStatus(),
+  ]);
+  return { groups, blocks, synced, unpublished: status.files.length + status.ahead, liveUrl: SAVES_LIVE };
+}
+
+const str = (v) => (typeof v === 'string' ? v : '');
+
+function cleanGroups(groups) {
+  if (!Array.isArray(groups)) throw new UserError('Groups are missing.');
+  const seen = new Set();
+  return groups.map((g) => {
+    // Existing ids stay exactly as they are: blocks and links point at them.
+    const id = str(g.id).trim() || slugify(str(g.name));
+    if (seen.has(id)) throw new UserError(`Two groups share the id “${id}”.`);
+    seen.add(id);
+    const out = { ...g, id, name: str(g.name) || id, description: str(g.description) };
+    if (!out.icon) delete out.icon;
+    return out;
+  });
+}
+
+function cleanBlocks(blocks) {
+  if (!Array.isArray(blocks)) throw new UserError('Blocks are missing.');
+  return blocks.map((b) => {
+    const out = { ...b, title: str(b.title).trim() };
+    out.categories = Array.isArray(b.categories) ? [...new Set(b.categories.filter((c) => typeof c === 'string' && c))] : [];
+    for (const key of ['url', 'text', 'note', 'image', 'added']) {
+      const value = str(b[key]).trim();
+      if (value) out[key] = value;
+      else delete out[key];
+    }
+    if (out.image && !/^images\/[^/]+$/.test(out.image)) throw new UserError('An image block points outside the images folder.');
+    // Old blocks have exactly { title, url, categories }; keep that order for small diffs.
+    const ordered = { title: out.title };
+    if (out.url !== undefined) ordered.url = out.url;
+    return Object.assign(ordered, out);
+  });
+}
+
+const savesJson = (data) => `${JSON.stringify(data, null, 2)}\n`;
+
+async function saveSaves({ groups, blocks }) {
+  const g = cleanGroups(groups);
+  const b = cleanBlocks(blocks);
+  await writeAtomic(path.join(SAVES_ROOT, 'categories.json'), savesJson(g));
+  await writeAtomic(path.join(SAVES_ROOT, 'items.json'), savesJson(b));
+
+  // Pictures no block uses any more go to the Trash (they're in git history too).
+  const used = new Set(b.map((x) => x.image).filter(Boolean));
+  const dir = path.join(SAVES_ROOT, SAVES_IMAGES);
+  for (const name of await fsp.readdir(dir).catch(() => [])) {
+    if (name.startsWith('.') || used.has(`${SAVES_IMAGES}/${name}`)) continue;
+    await moveToTrash(path.join(dir, name));
+  }
+  const status = await savesStatus();
+  return { unpublished: status.files.length + status.ahead };
+}
+
+async function uploadSavesImage(req, query) {
+  const original = query.get('name') || 'image.png';
+  const { base, ext } = cleanFileName(original);
+  if (!SAVES_IMAGE_EXT.has(ext) && !CONVERT_EXT.has(ext)) {
+    throw new UserError(`${original} isn't a picture saves can show (use PNG, JPG, GIF or WebP).`);
+  }
+  const tmp = path.join(os.tmpdir(), `portfolio-saves-${process.pid}-${Date.now()}${ext}`);
+  try {
+    await readBody(req, 200 * 1024 * 1024, tmp);
+    const prepared = await prepareImage(tmp, ext);
+    const stat = await fsp.stat(prepared.file);
+    if (stat.size > 20 * 1024 * 1024) throw new UserError(`${original} is over 20 MB. Compress it first.`);
+    const dir = path.join(SAVES_ROOT, SAVES_IMAGES);
+    await fsp.mkdir(dir, { recursive: true });
+    const target = await uniquePath(dir, base || 'image', prepared.ext);
+    await fsp.copyFile(prepared.file, target);
+    return { image: `${SAVES_IMAGES}/${path.basename(target)}` };
+  } finally {
+    await fsp.rm(tmp, { force: true });
+    await fsp.rm(`${tmp}.jpg`, { force: true });
+  }
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", mdash: '—', ndash: '–', hellip: '…' };
+const decodeEntities = (s) =>
+  s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => {
+    if (e[0] === '#') {
+      const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+    }
+    return ENTITIES[e.toLowerCase()] ?? m;
+  });
+
+// The page's own name for itself, for a link someone just pasted.
+async function linkTitle(url) {
+  let target;
+  try {
+    target = new URL(url);
+  } catch {
+    throw new UserError('That isn’t a web address.');
+  }
+  if (!/^https?:$/.test(target.protocol)) throw new UserError('Only http and https links.');
+  try {
+    const res = await fetch(target, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15', Accept: 'text/html' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!/html/i.test(res.headers.get('content-type') || '')) return { title: '' };
+    const reader = res.body.getReader();
+    let html = '';
+    const decoder = new TextDecoder();
+    while (html.length < 400000) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      html += decoder.decode(value, { stream: true });
+      if (/<\/head>/i.test(html)) break;
+    }
+    reader.cancel().catch(() => {});
+    const og = /<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)["']/i.exec(html)
+      || /<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:title["']/i.exec(html);
+    const plain = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+    const title = decodeEntities((plain?.[1] || og?.[1] || '').replace(/\s+/g, ' ').trim()).slice(0, 140);
+    return { title };
+  } catch {
+    return { title: '' };
+  }
+}
+
+// What changed since the last publish, in words, for the publish box.
+function savesKey(b) {
+  return b.url || b.image || b.text || b.title || '';
+}
+
+// The same link can be saved twice, so the second copy gets its own key.
+function keyed(list, key) {
+  const seen = new Map();
+  return list.map((x) => {
+    const k = key(x);
+    const n = (seen.get(k) || 0) + 1;
+    seen.set(k, n);
+    return [n === 1 ? k : `${k}\u0000${n}`, x];
+  });
+}
+
+async function savesSummary() {
+  const head = async (name) => {
+    const res = await savesGit('show', `@{u}:${name}`);
+    try {
+      return res.code === 0 ? JSON.parse(res.stdout) : [];
+    } catch {
+      return [];
+    }
+  };
+  const [oldGroups, oldBlocks, groups, blocks] = await Promise.all([
+    head('categories.json'),
+    head('items.json'),
+    readSavesFile('categories.json', []),
+    readSavesFile('items.json', []),
+  ]);
+  const name = (b) => b.title || (b.text || '').slice(0, 40) || b.url || b.image;
+  const oldK = keyed(oldBlocks, savesKey);
+  const newK = keyed(blocks, savesKey);
+  const oldB = new Map(oldK.map(([k, b]) => [k, JSON.stringify(b)]));
+  const newB = new Map(newK.map(([k, b]) => [k, JSON.stringify(b)]));
+  const oldG = new Map(oldGroups.map((g) => [g.id, JSON.stringify(g)]));
+  const newG = new Map(groups.map((g) => [g.id, JSON.stringify(g)]));
+  const lines = [];
+  const added = newK.filter(([k]) => !oldB.has(k)).map(([, b]) => b);
+  const removed = oldK.filter(([k]) => !newB.has(k)).map(([, b]) => b);
+  const edited = newK.filter(([k, b]) => oldB.has(k) && oldB.get(k) !== JSON.stringify(b)).map(([, b]) => b);
+  const gAdded = groups.filter((g) => !oldG.has(g.id));
+  const gRemoved = oldGroups.filter((g) => !newG.has(g.id));
+  const gEdited = groups.filter((g) => oldG.has(g.id) && oldG.get(g.id) !== JSON.stringify(g));
+  const moved = !gAdded.length && !gRemoved.length && oldGroups.map((g) => g.id).join() !== groups.map((g) => g.id).join();
+  for (const g of gAdded) lines.push(['NEW', `Group: ${g.name}`]);
+  for (const g of gEdited) lines.push(['EDITED', `Group: ${g.name}`]);
+  for (const g of gRemoved) lines.push(['REMOVED', `Group: ${g.name}`]);
+  if (moved) lines.push(['EDITED', 'Group order']);
+  for (const b of added) lines.push(['NEW', name(b)]);
+  for (const b of edited) lines.push(['EDITED', name(b)]);
+  for (const b of removed) lines.push(['REMOVED', name(b)]);
+
+  let message = 'update saves';
+  if (lines.length === 1 && added.length === 1) message = `Add ${name(added[0])}`;
+  else if (lines.length === 1 && gAdded.length === 1) message = `Add group ${gAdded[0].name}`;
+  else if (lines.length && lines.length <= 3) message = `Update ${lines.map(([, t]) => t.replace(/^Group: /, '')).join(', ')}`;
+  return { lines, message };
+}
+
+async function savesChanges() {
+  const status = await savesStatus();
+  return { ...status, ...(await savesSummary()) };
+}
+
+// Saves can also be added from the web, so GitHub may have new ones. When git
+// can't line the two versions up, merge them as data: keep everything added or
+// edited on either side, drop what either side removed.
+function mergeList(base, theirs, mine, key) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (same(theirs, base)) return mine;
+  if (same(mine, base)) return theirs;
+  const baseMap = new Map(keyed(base, key));
+  const mineK = keyed(mine, key);
+  const mineMap = new Map(mineK);
+  const out = keyed(theirs, key)
+    .filter(([k]) => !(baseMap.has(k) && !mineMap.has(k)))
+    .map(([k, x]) => {
+      const m = mineMap.get(k);
+      const b = baseMap.get(k);
+      return [k, m && b && !same(m, b) ? m : x];
+    });
+  const have = new Set(out.map(([k]) => k));
+  for (const [k, m] of mineK) if (!baseMap.has(k) && !have.has(k)) out.push([k, m]);
+  return out.map(([, x]) => x);
+}
+
+async function resolveSavesClash() {
+  for (let round = 0; round < 20; round++) {
+    const unmerged = await savesGit('diff', '--name-only', '--diff-filter=U');
+    const files = unmerged.stdout.split('\n').filter(Boolean);
+    if (!files.length) return true;
+    for (const file of files) {
+      if (!SAVES_FILES.includes(file)) return false;
+      const stage = async (n) => {
+        const res = await savesGit('show', `:${n}:${file}`);
+        return res.code === 0 ? JSON.parse(res.stdout) : [];
+      };
+      // In a rebase, stage 2 is GitHub's side and stage 3 is the change being replayed.
+      const [base, theirs, mine] = await Promise.all([stage(1), stage(2), stage(3)]);
+      const merged = mergeList(base, theirs, mine, file === 'items.json' ? savesKey : (g) => g.id);
+      await writeAtomic(path.join(SAVES_ROOT, file), savesJson(merged));
+      const add = await savesGit('add', '--', file);
+      if (add.code !== 0) return false;
+    }
+    const next = await run('git', ['rebase', '--continue'], { cwd: SAVES_ROOT, env: { ...GIT_ENV, GIT_EDITOR: 'true' } });
+    if (next.code === 0 && !(await exists(path.join(SAVES_ROOT, '.git', 'rebase-merge')))) return true;
+  }
+  return false;
+}
+
+async function publishSaves({ message }, emit) {
+  const status = await savesStatus();
+  if (!status.gitOk) throw new UserError(`Git isn't happy in saves-data: ${status.gitError}`);
+  if (!status.files.length && !status.ahead) throw new UserError('Nothing to publish.');
+  if (await exists(path.join(SAVES_ROOT, '.git', 'rebase-merge'))) {
+    throw new UserError('saves-data is in the middle of another git operation. Finish or abort it in a terminal first.');
+  }
+
+  if (status.files.length) {
+    emit({ step: 'commit', state: 'run', text: 'Saving a new version' });
+    const paths = status.files.map((f) => f.path);
+    let staged = await savesGit('add', '-A', '--', ...paths);
+    const commit = staged.code === 0 ? await savesGit('commit', '-m', message || 'update saves', '--', ...paths) : staged;
+    if (commit.code !== 0) {
+      emit({ step: 'commit', state: 'fail', text: 'Could not save the new version.', detail: (commit.stderr || commit.stdout).trim() });
+      return;
+    }
+    emit({ step: 'commit', state: 'ok', text: 'New version saved' });
+  }
+
+  emit({ step: 'sync', state: 'run', text: 'Getting saves added elsewhere' });
+  const pull = await run('git', ['pull', '--rebase', '--autostash'], { cwd: SAVES_ROOT, env: GIT_ENV });
+  if (pull.code !== 0) {
+    const output = `${pull.stderr}\n${pull.stdout}`;
+    const clash = /could not apply|conflict/i.test(output);
+    const fixed = clash && (await resolveSavesClash());
+    if (!fixed) {
+      if (clash) await savesGit('rebase', '--abort');
+      emit({
+        step: 'sync',
+        state: 'fail',
+        text: clash
+          ? 'GitHub has changes that clash with yours. Your version is saved here but not published. Ask Claude Code to sort it out.'
+          : "Couldn't reach GitHub. Your version is saved here; publish again when you're back online.",
+        detail: output.trim(),
+      });
+      return;
+    }
+    emit({ step: 'sync', state: 'ok', text: 'Merged in saves added elsewhere' });
+  } else {
+    emit({ step: 'sync', state: 'ok', text: 'Up to date with GitHub' });
+  }
+
+  emit({ step: 'push', state: 'run', text: 'Sending to GitHub' });
+  const push = await savesGit('push');
+  if (push.code !== 0) {
+    const auth = /authentication|could not read username|permission denied|403/i.test(push.stderr);
+    emit({
+      step: 'push',
+      state: 'fail',
+      text: auth
+        ? "GitHub didn't accept your login. Your version is saved here; run `gh auth login` in a terminal, then publish again."
+        : "Couldn't reach GitHub. Your version is saved here; publish again when you're back online.",
+      detail: push.stderr.trim(),
+    });
+    return;
+  }
+  emit({ step: 'push', state: 'ok', text: 'Sent to GitHub' });
+  emit({ step: 'deploy', state: 'ok', text: 'Live on saves.shaurya.site (GitHub can take a minute or two to catch up)' });
+  emit({ done: true, sha: (await savesGit('rev-parse', 'HEAD')).stdout.trim() });
+}
+
+// The saves site, served here so the preview shows saves before they're published.
+function savesFile(rel, rootDir) {
+  const abs = path.resolve(rootDir, rel || 'index.html');
+  if (abs !== rootDir && !abs.startsWith(rootDir + path.sep)) throw new UserError('Refused.', 403);
+  if (path.relative(rootDir, abs).split(path.sep).some((p) => p.startsWith('.'))) throw new UserError('Refused.', 403);
+  return abs;
+}
+
 // ---- git -----------------------------------------------------------------
 
 // Editor state and OS clutter that should never reach the site's history.
@@ -1072,6 +1445,27 @@ async function api(req, res, url) {
       return sendJson(res, 200, await readSite());
     case 'PUT /api/site':
       return sendJson(res, 200, await saveSite(await readJson(req)));
+    case 'GET /api/saves':
+      return sendJson(res, 200, await readSaves({ sync: q.get('sync') === '1' }));
+    case 'PUT /api/saves':
+      return sendJson(res, 200, await saveSaves(await readJson(req)));
+    case 'POST /api/saves/image':
+      return sendJson(res, 200, await uploadSavesImage(req, q));
+    case 'GET /api/saves/title':
+      return sendJson(res, 200, await linkTitle(q.get('url') || ''));
+    case 'GET /api/saves/changes':
+      return sendJson(res, 200, await savesChanges());
+    case 'POST /api/saves/publish': {
+      const body = await readJson(req);
+      res.writeHead(200, { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store' });
+      const emit = (event) => res.write(`${JSON.stringify(event)}\n`);
+      try {
+        await publishSaves(body, emit);
+      } catch (err) {
+        emit({ step: 'error', state: 'fail', text: err.message });
+      }
+      return res.end();
+    }
     case 'GET /api/changes':
       return sendJson(res, 200, await gitChanges());
     case 'POST /api/revert':
@@ -1107,6 +1501,15 @@ const server = http.createServer(async (req, res) => {
     } else if (url.pathname.startsWith('/files/')) {
       const rel = decodeURIComponent(url.pathname.slice('/files/'.length));
       sendFile(res, req, safe(rel));
+    } else if (url.pathname === '/saves-site') {
+      res.writeHead(302, { Location: '/saves-site/' });
+      res.end();
+    } else if (url.pathname.startsWith('/saves-site/')) {
+      sendFile(res, req, savesFile(decodeURIComponent(url.pathname.slice('/saves-site/'.length)), SAVES_SITE));
+    } else if (url.pathname.startsWith('/saves-data/')) {
+      const rel = decodeURIComponent(url.pathname.slice('/saves-data/'.length));
+      if (!isSavesPath(rel)) throw new UserError('Refused.', 403);
+      sendFile(res, req, savesFile(rel, SAVES_ROOT));
     } else {
       const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
       const abs = path.resolve(WEB, rel);

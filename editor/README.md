@@ -47,6 +47,28 @@ images; click one to open the preview, with notes pinned on it). Any folder whos
   Give a menu item `"expand": true` in `data/site.json` to get the slide-up
   transition into a full-screen page.
 
+## Saves
+
+**Saves** in the sidebar is an Are.na-style board for saves.shaurya.site
+(`web/saves.js`, the `saves` section of `server.js`).
+
+- **Groups** (name + description) live in `../saves-data/categories.json`, in
+  sidebar order. **Blocks** live in `../saves-data/items.json`: a link
+  (`title`, `url`), a note (`text`) or a picture (`image`, stored in
+  `saves-data/images/`), with `categories` (its groups' ids), and optional
+  `note` and `added`. A block can be in several groups.
+- In a group: type or paste a link or text into "Add a block", or drop/paste
+  images and links anywhere. A pasted link gets the page's own title. Click a
+  block to edit it, tick other groups, or delete it.
+- Edits save to `saves-data` as you go. The preview shows the saves site
+  (`../saves`) with that local data. **Publish saves** pushes `saves-data` to
+  GitHub, which the live site reads from. If a save was added on the web in the
+  meantime, the two are merged.
+- Group ids never change after a group is made, since `saves.shaurya.site/#id`
+  links to them. Blocks in no group show under Unsorted and aren't on the site.
+- Point the server at another copy with `--saves <folder>` and
+  `--saves-site <folder>`, e.g. a clone with a throwaway remote when testing.
+
 ## Captions
 
 - **In page text:** an image's caption is the quoted text after its address,

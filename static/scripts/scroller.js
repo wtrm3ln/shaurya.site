@@ -21,16 +21,8 @@ let gridWidth = 100;
 let gridHeight = 30;
 let totalPixels = gridWidth * gridHeight;
 
-const colorSets = [
-    ['#FF6542', '#393939'],
-    ['#E80051', '#FFFFFF'],
-    ['#F6AD00', '#FFF1D0'],
-    ['#009B72', '#393939'],
-    ['#393939', '#FFFFED'],
-    ['#9747FF', '#FFFFED'],
-    ['#0017E8', '#FFFFED'],
-    ['#FF12AF', '#FFFFED'],
-];
+// Defined in partials/theme-init.html, which also remembers the current one.
+const colorSets = window.siteColors;
 
 // The list of taglines comes from data/site.json (home.taglines), edited in the
 // portfolio editor. Hugo writes it into #taglines as JSON.
@@ -56,8 +48,12 @@ let nextSetIndex = 0;
 // coalesce every gesture update into a single render per animation frame.
 let rafPending = false;
 
-// Pick a random color set on page load
-currentSetIndex = Math.floor(Math.random() * colorSets.length);
+// Start on the colour theme-init.html already put on the page.
+function storedSetIndex() {
+    const pair = JSON.parse(sessionStorage.getItem('siteColor'));
+    return Math.max(0, colorSets.findIndex(set => set[0] === pair?.[0]));
+}
+currentSetIndex = nextSetIndex = storedSetIndex();
 
 
 // Initialize pixel states and create random order
@@ -255,6 +251,7 @@ function handlePullEnd() {
     // Commits the new colour (currentSetIndex now === nextSetIndex), or restores
     // the old one if the pull was released before reaching max.
     applyThemeColors();
+    sessionStorage.setItem('siteColor', JSON.stringify(colorSets[currentSetIndex]));
 
     currentPull = 0;
     initPixels();
@@ -268,6 +265,13 @@ applyThemeColors();
 scheduleRender();
 window.addEventListener('resize', () => {
     measureCanvas();
+    scheduleRender();
+});
+
+// Back/forward: repaint in case the colour changed since this page was left.
+window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    currentSetIndex = nextSetIndex = storedSetIndex();
     scheduleRender();
 });
 

@@ -51,7 +51,7 @@
        case study can set its own); dark mode blends it toward black. */
     --page-raw: var(--themed-primary);
     --page: var(--page-raw);
-    --tone: 0.55; /* dark mode keeps this share of the colour's brightness */
+    --tone: 0.45; /* dark mode keeps this share of the colour's brightness */
 
     /* Content width. The white card keeps its normal size; what sits inside it
        (and the header text) is held to --content-max and centred once
@@ -87,12 +87,14 @@ html[data-theme="dark"] {
     color-scheme: dark;
 
     --surface: var(--dark);
-    --raised: color-mix(in srgb, var(--dark) 90%, var(--white));
+    /* Cards on the card sit slightly deeper, not lighter: a lighter backdrop
+       would force every link on it toward pure white to keep AAA contrast. */
+    --raised: color-mix(in srgb, var(--dark) 82%, black);
     --ink: var(--light);
     --ink-bold: var(--white);
     --chip: color-mix(in srgb, var(--light) 16%, transparent);
     --hairline: rgba(255, 255, 255, 0.14);
-    --tag-highlight: rgba(255, 255, 255, 0.07);
+    --tag-highlight: rgba(255, 255, 255, 0.05);
     --gray: rgba(255, 255, 255, 0.12);
 
     /* Dark variants of the theme colours: the same hue, deeper. Accents
@@ -100,11 +102,13 @@ html[data-theme="dark"] {
     --page: color-mix(in srgb, var(--page-raw) calc(var(--tone) * 100%), black);
 
     /* Highlights and hover states take the theme colour too: the pale yellow
-       would glare on a dark card, so each is the page's own link colour laid
-       on the card as a tint. */
-    --link-hover-bg: color-mix(in srgb, var(--link) 16%, transparent);
-    --link-active-bg: color-mix(in srgb, var(--link) 26%, transparent);
-    --hover-bg: color-mix(in srgb, var(--link) 14%, transparent);
+       would glare on a dark card, so each is the page's own link colour
+       blended toward black. Staying darker than the card keeps the (light)
+       link text on top of it at AAA contrast -- theme.js checks these exact
+       blends (16% / 28%) when it picks the link colour. */
+    --link-hover-bg: color-mix(in srgb, var(--link) 16%, black);
+    --link-active-bg: color-mix(in srgb, var(--link) 28%, black);
+    --hover-bg: var(--link-hover-bg);
 
     --shadow-border:
         0px 0px 0px 1px rgba(255, 255, 255, 0.1),
@@ -364,14 +368,9 @@ body::after {
   background-size: 360px 360px, 900px 900px;
 }
 
+/* Selected text: the link colour (always AAA against the card, see theme.js)
+   with the card colour as its text, so it's readable in either mode. */
 ::selection {
-  background-color: var(--themed-primary);
-  color: var(--themed-secondary);
-}
-
-/* The theme pair can be dark-on-dark here (e.g. the grey theme), so selection
-   uses the readable link colour with the card colour as its text. */
-html[data-theme="dark"] ::selection {
   background-color: var(--link);
   color: var(--surface);
 }
@@ -412,10 +411,10 @@ HEADER
    keeps the header at whatever height the previous page's header was
    (0 if arriving from the header-less expanded layout) so it doesn't jump,
    then expander.js eases it open/shut to this page's real height. Cleared
-   once that finishes. min-height is pinned to 0 throughout so max-height
+   once that finishes. min-height is pinned to 0 throughout so height
    alone drives the box (min-height otherwise wins any conflict). */
 html.is-settling .header-content {
-  max-height: var(--settle-start-height, 0px);
+  height: var(--settle-start-height, 0px);
   min-height: 0;
 }
 
@@ -449,6 +448,11 @@ html.is-page-fading .main-content > *:not(.navigation) {
    viewport. */
 .navigation.is-stuck {
     border-bottom-color: var(--gray);
+}
+
+/* The next page starts unscrolled, so the line goes as this one leaves. */
+.main-content.is-leaving .navigation {
+    border-bottom-color: transparent;
 }
 
 .navigation > a {
@@ -589,7 +593,9 @@ footer {
 
 footer a {
   color: inherit;
-  text-decoration-color: currentColor;
+  /* Muted wavy underline, like the nav's; it firms up on hover. Only the line
+     is faint -- the link text itself stays at full contrast. */
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
 }
 
 /* The hover highlight is always the light yellow, so the text goes dark to
@@ -760,7 +766,6 @@ RESPONSIVE BREAKPOINTS
     gap: 15px;
     padding: 12px 5px;
     margin-bottom: 2rem;
-    border-bottom: solid 1px var(--gray);
   }
 
   .navigation a {
@@ -888,6 +893,11 @@ ENTER ANIMATIONS — split & staggered
 .reveal > *:nth-child(3) { animation-delay: 240ms; }
 .reveal > *:nth-child(4) { animation-delay: 330ms; }
 .reveal > *:nth-child(5) { animation-delay: 420ms; }
+
+/* The home header's tagline and subtitle arrive as one block, not in turn. */
+.reveal-together {
+  animation: fadeInUp 520ms cubic-bezier(0.2, 0, 0, 1) 60ms backwards;
+}
 
 /* Exit counterpart, used when leaving via a same-layout page transition
    (see transitionWithinA() in expander.js). */

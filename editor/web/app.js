@@ -22,7 +22,7 @@ const state = {
   pages: [],
   blockInfo: {},
   unpublished: 0,
-  view: null, // 'page' | 'site' | 'images'
+  view: null, // 'page' | 'site' | 'images' | 'saves'
   page: null, // entry from state.pages
   fm: '',
   parts: null,
@@ -163,7 +163,8 @@ function renderSidebar() {
 
   const top = el('div', { class: 'nav-group' },
     item('Home & site text', state.view === 'site', openSite),
-    item('All images', state.view === 'images', openImages));
+    item('All images', state.view === 'images', openImages),
+    item('Saves', state.view === 'saves', () => openSaves(), { tag: saves.unpublished ? '●' : '' }));
 
   const groups = GROUPS.map((group) => {
     const pages = state.pages.filter((p) => p.group === group);
@@ -182,6 +183,11 @@ function renderSidebar() {
   box.scrollTop = scroll;
 
   const btn = $('publish-btn');
+  if (state.view === 'saves') {
+    btn.textContent = saves.unpublished ? 'Publish saves (●)' : 'Publish saves';
+    $('status-left').textContent = saves.unpublished ? 'Saves have changes not published yet' : 'Saves are all published';
+    return;
+  }
   btn.textContent = state.unpublished ? `Publish (${state.unpublished})` : 'Publish';
   $('status-left').textContent = state.unpublished
     ? `${state.unpublished} change${state.unpublished === 1 ? '' : 's'} not published yet`
@@ -234,7 +240,7 @@ function setSideTab(tab) {
 
 function showView(view) {
   state.view = view;
-  for (const name of ['page', 'site', 'images']) $(`view-${name}`).hidden = name !== view;
+  for (const name of ['page', 'site', 'images', 'saves']) $(`view-${name}`).hidden = name !== view;
   const imagesTab = document.querySelector('.tab[data-tab=images]');
   imagesTab.hidden = view !== 'page';
   if (view !== 'page' && state.sideTab === 'images') setSideTab('preview');
@@ -299,6 +305,7 @@ function currentRaw() {
 }
 
 async function flushSave() {
+  await flushSaves();
   clearTimeout(saveTimer);
   if (state.saving) await state.saving;
   if (state.dirty && state.page) state.saving = savePage().finally(() => (state.saving = null));
@@ -1427,6 +1434,7 @@ function suggestMessage(files) {
 }
 
 async function openPublish() {
+  if (state.view === 'saves') return openSavesPublish();
   closeAllDialogs();
   await flushSave();
   const changes = await attempt(() => api('GET', '/api/changes'));
@@ -1505,7 +1513,7 @@ function confirmUndo(file) {
   return confirmBox('Undo change', text, 'Undo');
 }
 
-function runPublish(paths, message) {
+function runPublish(paths, message, { saves: forSaves = false } = {}) {
   const steps = new Map();
   const log = el('div', { class: 'steps' });
   const drawStep = (event) => {
@@ -1526,24 +1534,26 @@ function runPublish(paths, message) {
 
   let closeDialog;
   const closeBtn = el('button', { disabled: true, onclick: () => closeDialog?.() }, 'Close');
-  const liveBtn = el('button', { class: 'heavy', hidden: true, onclick: () => openExternal(state.boot.liveUrl) }, 'View live site');
+  const liveUrl = forSaves ? saves.liveUrl : state.boot.liveUrl;
+  const liveBtn = el('button', { class: 'heavy', hidden: true, onclick: () => openExternal(liveUrl) }, 'View live site');
 
   $('modal-root').replaceChildren(
     el('div', { class: 'modal-back' },
       el('div', { class: 'dialog' },
-        el('div', { class: 'dialog-title' }, el('span', {}, 'Publishing')),
+        el('div', { class: 'dialog-title' }, el('span', {}, forSaves ? 'Publishing saves' : 'Publishing')),
         el('div', { class: 'dialog-body' }, log),
         el('div', { class: 'dialog-foot' }, closeBtn, liveBtn))),
   );
   closeDialog = () => {
     $('modal-root').replaceChildren();
     refreshPages();
+    if (forSaves) refreshSavesBadge();
   };
 
   (async () => {
     let sha = null;
     try {
-      const res = await fetch('/api/publish', {
+      const res = await fetch(forSaves ? '/api/saves/publish' : '/api/publish', {
         method: 'POST',
         headers: { 'X-Portfolio': '1', 'Content-Type': 'application/json' },
         body: JSON.stringify({ paths, message }),
@@ -1569,7 +1579,10 @@ function runPublish(paths, message) {
     }
     closeBtn.disabled = false;
     await refreshPages();
-    if (sha) {
+    if (forSaves) {
+      await refreshSavesBadge();
+      if (sha) liveBtn.hidden = false;
+    } else if (sha) {
       drawStep({ step: 'deploy', state: 'run', text: 'Cloudflare is building the site (about a minute)' });
       watchDeploy(sha, (event) => {
         if (document.body.contains(log)) drawStep(event);
@@ -1673,7 +1686,10 @@ function wire() {
 
   $('new-btn').onclick = newPage;
   $('publish-btn').onclick = openPublish;
-  $('live-btn').onclick = () => openExternal(state.page?.ownPage ? state.boot.liveUrl + state.page.url : state.boot.liveUrl);
+  $('live-btn').onclick = () => {
+    if (state.view === 'saves') return openExternal(savesPreviewSrc().replace('/saves-site/', `${saves.liveUrl}/`));
+    return openExternal(state.page?.ownPage ? state.boot.liveUrl + state.page.url : state.boot.liveUrl);
+  };
   $('delete-page-btn').onclick = deleteCurrentPage;
   $('reload-btn').onclick = () => ($('preview').src = $('preview').dataset.target);
   $('title-input').oninput = (e) => {
@@ -1784,6 +1800,7 @@ function wire() {
   // Files can change in Obsidian or git while the app is in the background.
   window.addEventListener('focus', () => {
     refreshPages().catch(() => {});
+    refreshSavesBadge();
     checkDisk();
   });
   window.addEventListener('pagehide', () => {
@@ -1812,9 +1829,11 @@ function wire() {
   state.boot = await api('GET', '/api/bootstrap');
   state.blockInfo = await api('GET', '/api/blocks');
   await refreshPages();
+  refreshSavesBadge();
   setSideTab('preview');
   const last = remember('last', null);
-  if (last === '@site') openSite();
+  if (last === '@saves') openSaves(remember('savesOpen', null));
+  else if (last === '@site') openSite();
   else if (last && state.pages.some((p) => p.path === last)) openPage(last);
   else openFirstPage();
 })().catch((err) => alertBox(`The editor couldn't start: ${err.message}`));

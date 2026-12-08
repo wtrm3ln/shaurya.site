@@ -5,6 +5,8 @@ layout: "expanded"
 ---
 
 
+#### About me
+
 We live in label-less times
 
 The visible work, has never been easier to replicate
@@ -48,9 +50,7 @@ These are mine
 
   {{< /col >}}
   {{< col >}}
-I have been painting ever since I gained consciousness and have exhibited my work twice.
-
-Painting helps me explore ideas and themes deeper. My work always starts with a strong theme or emption. The act of painting helps me explore it further and unravel it.
+Painting helps me explore ideas deeply. My work always starts with a strong theme or emption. The act of painting helps me explore it further and unravel it.
 
   {{< /col >}}
 {{< /2col >}}

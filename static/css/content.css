@@ -1,3 +1,17 @@
+/* ==========================================
+CASE STUDY TYPOGRAPHY & SPACING
+
+One rule runs through this file: type sizes and gaps come from the browser's
+defaults wherever possible. Body copy inherits the page's size; headings
+`revert` to the browser's own heading sizes and margins; every other gap is a
+multiple of the text size (em), so spacing scales with the type. The only
+custom values are the ones that carry the design:
+  - line-height 1.6 on the article, for comfortable reading
+  - 1.5em between blocks (images, cards, grids)
+  - 3em above each section label (the h4), so sections read as sections
+  - `smaller` for every small label and caption
+========================================== */
+
 /* The cover runs edge to edge at its natural proportions, but never taller
    than 70vh -- past that it's cropped (object-fit: cover) rather than shrunk. */
 .case-study-hero {
@@ -11,62 +25,35 @@
 }
 
 .case-study-intro {
-  margin: 0 auto 2.5rem;
+  margin: 0 0 2em;
 }
 
 .case-study-intro .project-name {
-  margin: 0 0 0.6rem;
   color: color-mix(in srgb, var(--ink) 58%, transparent);
-  font-family: "Geologica", sans-serif;
-  font-size: 0.9rem;
-  line-height: 1.25;
-  letter-spacing: 0;
+  font-size: smaller;
   text-transform: uppercase;
-}
-
-.case-study-intro h1 {
-  margin: 0 0 2rem;
-  color: var(--ink);
-  font-family: "Source Serif 4", serif;
-  font-size: clamp(2.4rem, 4.4vw, 3.05rem);
-  font-weight: 420;
-  line-height: 1.08;
-  letter-spacing: 0;
-  text-transform: none;
-  opacity: 1;
-  text-wrap: balance;
 }
 
 /* Case-study headings use Source Serif 4 to set narrative copy apart from
    the Geologica UI chrome -- h4 is excluded, it's the uppercase section
    label picked up by the TOC (markup.tableOfContents is pinned to level 4),
-   not prose. Sizes follow a 1.25 (major third) scale, the ratio the site's
-   own h3/h5 sizes already landed close to. */
-.case-study-content h1,
-.case-study-content h2,
-.case-study-content h3,
-.case-study-content h5 {
+   not prose. Size, margin and line-height are the browser's defaults. */
+.case-study-content :is(h1, h2, h3, h5) {
   font-family: "Source Serif 4", serif;
+  font-size: revert;
+  line-height: normal;
+  margin: revert;
 }
 
-.case-study-content h1 {
-  font-size: clamp(1.9rem, 3.6vw, 2.441rem);
-  line-height: 1.1;
+/* The section label: small and uppercase, with a clear break above it and
+   sitting close to the heading it introduces. */
+.case-study-content h4 {
+  font-size: smaller;
+  margin: 3em 0 0.5em;
 }
 
-.case-study-content h2 {
-  font-size: clamp(1.6rem, 2.6vw, 1.953rem);
-  line-height: 1.15;
-}
-
-.case-study-content h3 {
-  font-size: clamp(1.3rem, 1.9vw, 1.563rem);
-  line-height: 1.2;
-}
-
-.case-study-content h5 {
-  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-  line-height: 1.3;
+.case-study-content h4 + :is(h1, h2, h3, h5) {
+  margin-top: 0.25em;
 }
 
 .case-study-cover {
@@ -85,42 +72,16 @@
   min-height: 280px;
 }
 
-.project-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2rem;
-  color: color-mix(in srgb, var(--ink) 64%, transparent);
-}
-
-.meta-item {
-  display: grid;
-  gap: 0.55rem;
-}
-
-.meta-label {
-  font-family: "Geologica", sans-serif;
-  font-size: clamp(0.8rem, 1.2vw, 0.95rem);
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.meta-value {
-  color: color-mix(in srgb, var(--ink) 76%, transparent);
-  font-size: clamp(1rem, 1.7vw, 1.25rem);
-  line-height: 1.35;
-}
-
 .tag-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.9rem;
-  margin-top: 2rem;
+  gap: 1em;
 }
 
 .info-tag {
   display: grid;
-  gap: 0.4rem;
-  padding: 0.85rem 1rem;
+  gap: 0.25em;
+  padding: 0.75em 1em;
   background: var(--raised);
   border: 1px solid var(--hairline);
   border-radius: 10px;
@@ -133,16 +94,12 @@
 .info-tag-title {
   color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-family: "Geologica", sans-serif;
-  font-size: 0.72rem;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
+  font-size: smaller;
   text-transform: uppercase;
 }
 
 .info-tag-value {
   color: var(--ink);
-  font-size: 0.95rem;
-  line-height: 1.3;
 }
 
 .case-study-article {
@@ -153,7 +110,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2em;
 }
 
 .case-study-header.has-section-nav {
@@ -178,6 +135,7 @@
 .case-study-main {
   width: 100%;
   min-width: 0;
+  line-height: 1.6;
 }
 
 .case-study-content {
@@ -204,12 +162,11 @@
   top: 6rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5em;
 }
 
 .case-study-sidebar .back-link {
   display: block;
-  margin-bottom: 0.5rem;
 }
 
 /* Hugo's TOC splits into several sibling <ul>s with empty <li>s wherever
@@ -218,7 +175,7 @@
 .case-study-sidebar nav {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.75em;
 }
 
 .case-study-sidebar nav ul {
@@ -243,8 +200,7 @@
   text-overflow: ellipsis;
   color: color-mix(in srgb, var(--ink) 58%, transparent);
   font-family: "Geologica", sans-serif;
-  font-size: 0.82rem;
-  line-height: 1.25;
+  font-size: smaller;
   text-decoration: none;
   text-transform: uppercase;
 }
@@ -273,61 +229,22 @@
   color: var(--ink);
 }
 
-
-.case-study-content p,
-.case-study-content li,
-.case-study-content blockquote {
-  font-size: 1rem;
-  text-wrap: pretty;
-}
-
 .case-study-content blockquote {
   box-sizing: border-box;
 }
 
+/* Images carry no margin of their own: the paragraph around them already
+   spaces them like text. Only stacked images need a gap between them. */
 .case-study-content img {
   display: block;
   width: 100%;
   height: auto;
-  margin: 1.25rem 0 1.8rem;
   border-radius: 8px;
   outline: 1px solid var(--hairline);
 }
 
 .case-study-content img + img {
-  margin-top: 0;
-}
-
-.project-navigation {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  max-width: 760px;
-  margin: 4rem auto 0;
-  padding-top: 2rem;
-  border-top: 1px solid var(--gray);
-}
-
-.nav-link {
-  display: grid;
-  gap: 0.35rem;
-  max-width: 45%;
-}
-
-.nav-next {
-  margin-left: auto;
-  text-align: right;
-}
-
-.nav-label {
-  color: color-mix(in srgb, var(--ink) 50%, transparent);
-  font-family: "Geologica", sans-serif;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-}
-
-.nav-title {
-  color: var(--ink);
+  margin-top: 1em;
 }
 
 .ai-tag {
@@ -390,10 +307,13 @@ html[data-theme="dark"] .ai-tag:not(:hover) {
 /* ==========================================
 CASE-STUDY SHORTCODE COMPONENTS
 Shared design language: white surfaces lifted by --shadow-border,
-Geologica uppercase labels and headings, 10px radii.
+Geologica uppercase labels, 10px radii. Sizes and gaps are in em, so they
+follow the text size.
 ========================================== */
 
-/* Consistent vertical rhythm for every block-level shortcode. */
+/* Consistent vertical rhythm for every block-level shortcode. (Margin sets the
+   sides to 0 too, which also keeps figures flush -- the browser gives <figure>
+   40px side margins by default.) */
 .cs-metrics,
 .cs-grid,
 .cs-gallery,
@@ -405,30 +325,44 @@ Geologica uppercase labels and headings, 10px radii.
 .cs-comparison,
 .cs-persona,
 .cs-accordion {
-  margin: 2rem 0 2.4rem;
+  margin: 1.5em 0;
 }
 
-/* Let shortcode media sit flush; the base .case-study-content img margins
-   would otherwise double up inside these layouts. */
-.cs-grid img,
-.cs-gallery img,
-.cs-figure img,
-.cs-comparison img,
-.cs-persona img {
-  margin: 0;
+/* ---- tables : plain markdown tables in a case study ---- */
+.case-study-content table {
+  width: 100%;
+  margin: 1.5em 0;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.case-study-content th,
+.case-study-content td {
+  width: 50%;
+  padding: 0.75em 1em 0.75em 0;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.case-study-content th {
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+  font-size: smaller;
+  font-weight: 420;
+  text-transform: uppercase;
 }
 
 /* ---- metrics : KPI cards ---- */
 .cs-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.9rem;
+  gap: 1em;
 }
 
 .cs-metric {
   display: grid;
-  gap: 0.5rem;
-  padding: 1.1rem 1.2rem;
+  gap: 0.5em;
+  padding: 1em;
   background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-border);
@@ -437,24 +371,22 @@ Geologica uppercase labels and headings, 10px radii.
 .cs-metric__value {
   color: var(--ink);
   font-family: "Geologica", sans-serif;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-size: 2em;
   font-weight: 420;
-  line-height: 1;
+  line-height: normal;
 }
 
 .cs-metric__label {
   color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-family: "Geologica", sans-serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  line-height: 1.25;
+  font-size: smaller;
   text-transform: uppercase;
 }
 
 /* ---- 2col / 2col-reverse / 3col : column grids ---- */
 .cs-grid {
   display: grid;
-  gap: clamp(1.2rem, 3vw, 2rem);
+  gap: 1.5em;
   align-items: start;
 }
 
@@ -488,7 +420,7 @@ Geologica uppercase labels and headings, 10px radii.
 .cs-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.9rem;
+  gap: 1em;
 }
 
 .cs-gallery p {
@@ -500,35 +432,22 @@ Geologica uppercase labels and headings, 10px radii.
   object-fit: cover;
 }
 
-/* ---- figure : captioned image ---- */
-.cs-figure {
-  margin-inline: 0;
-}
-
+/* ---- captions: one style for every image/video caption ---- */
 .cs-figure figcaption,
 .cs-video figcaption,
 .cs-comparison figcaption {
-  margin-top: 0.6rem;
+  margin-top: 0.5em;
   color: color-mix(in srgb, var(--ink) 58%, transparent);
-  font-family: "Geologica", sans-serif;
-  font-size: 0.8rem;
-  line-height: 1.35;
-  text-transform: uppercase;
+  font-size: smaller;
 }
 
 /* ---- video : flush player, square like a screen (unlike the rounded
    images) but carrying the same subtle outline for depth ---- */
-.cs-video {
-  margin-inline: 0;
-}
-
 .cs-video video {
   display: block;
   width: 100%;
   height: auto;
-  margin: 0;
   background: var(--black);
-  border-radius: 0;
   outline: 1px solid var(--hairline);
   outline-offset: -1px;
 }
@@ -538,37 +457,35 @@ Geologica uppercase labels and headings, 10px radii.
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.5em;
 }
 
 .cs-process__step {
-  padding: 0.6rem 1rem;
+  padding: 0.5em 1em;
   background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-border);
   font-family: "Geologica", sans-serif;
-  font-size: 0.82rem;
+  font-size: smaller;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .cs-process__arrow {
   color: color-mix(in srgb, var(--ink) 45%, transparent);
-  font-size: 1rem;
 }
 
 /* ---- timeline : vertical chronology ---- */
 .cs-timeline {
   display: grid;
-  gap: 0;
-  padding-left: 0.5rem;
+  padding-left: 0.5em;
 }
 
 .cs-timeline__item {
   position: relative;
   display: grid;
-  gap: 0.35rem;
-  padding: 0 0 1.6rem 1.75rem;
+  gap: 0.25em;
+  padding: 0 0 1.5em 1.5em;
   border-left: 2px solid var(--gray);
 }
 
@@ -580,7 +497,7 @@ Geologica uppercase labels and headings, 10px radii.
 .cs-timeline__dot {
   position: absolute;
   left: -7px;
-  top: 0.15rem;
+  top: 0.4em;
   width: 12px;
   height: 12px;
   background: var(--raised);
@@ -591,7 +508,7 @@ Geologica uppercase labels and headings, 10px radii.
 .cs-timeline__date {
   color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-family: "Geologica", sans-serif;
-  font-size: 0.72rem;
+  font-size: smaller;
   text-transform: uppercase;
 }
 
@@ -606,7 +523,7 @@ Geologica uppercase labels and headings, 10px radii.
 .cs-comparison {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.9rem;
+  gap: 1em;
 }
 
 .cs-comparison__item {
@@ -615,7 +532,7 @@ Geologica uppercase labels and headings, 10px radii.
 
 /* ---- persona : profile card ---- */
 .cs-persona {
-  padding: 1.3rem 1.4rem;
+  padding: 1.25em;
   background: var(--raised);
   border-radius: 12px;
   box-shadow: var(--shadow-border);
@@ -624,7 +541,7 @@ Geologica uppercase labels and headings, 10px radii.
 .cs-persona__head {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 1em;
 }
 
 .cs-persona .cs-persona__avatar {
@@ -638,25 +555,23 @@ Geologica uppercase labels and headings, 10px radii.
 
 .cs-persona__meta {
   display: grid;
-  gap: 0.2rem;
+  gap: 0.25em;
 }
 
 .cs-persona__name {
   color: var(--ink);
   font-family: "Geologica", sans-serif;
-  font-size: 1.1rem;
-  line-height: 1.15;
 }
 
 .cs-persona__role {
   color: color-mix(in srgb, var(--ink) 55%, transparent);
   font-family: "Geologica", sans-serif;
-  font-size: 0.72rem;
+  font-size: smaller;
   text-transform: uppercase;
 }
 
 .cs-persona__body {
-  margin-top: 1rem;
+  margin-top: 1em;
 }
 
 .cs-persona__body > :first-child { margin-top: 0; }
@@ -676,18 +591,17 @@ Geologica uppercase labels and headings, 10px radii.
 }
 
 html[data-theme="dark"] .cs-accordion:hover {
-  background: color-mix(in srgb, var(--link) 14%, var(--raised));
+  background: var(--link-hover-bg);
 }
 
 .cs-accordion__summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.95rem 1.2rem;
+  gap: 1em;
+  padding: 1em 1.25em;
   color: var(--ink);
   font-family: "Geologica", sans-serif;
-  font-size: 0.85rem;
   text-transform: uppercase;
   list-style: none;
 }
@@ -699,8 +613,6 @@ html[data-theme="dark"] .cs-accordion:hover {
 .cs-accordion__icon {
   display: inline-block;
   color: color-mix(in srgb, var(--ink) 55%, transparent);
-  font-size: 1.1rem;
-  line-height: 1;
   transition: transform 0.2s ease;
 }
 
@@ -709,7 +621,7 @@ html[data-theme="dark"] .cs-accordion:hover {
 }
 
 .cs-accordion__body {
-  padding: 0 1.2rem 1.1rem;
+  padding: 0 1.25em 1em;
 }
 
 .cs-accordion__body > :first-child { margin-top: 0; }
@@ -719,15 +631,15 @@ html[data-theme="dark"] .cs-accordion:hover {
 .cs-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0.3rem 0.5rem 0.3rem 0;
-  padding: 0.6rem 1.1rem;
+  gap: 0.5em;
+  margin-right: 0.5em;
+  padding: 0.5em 1em;
   background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-border);
   color: var(--ink);
   font-family: "Geologica", sans-serif;
-  font-size: 0.82rem;
+  font-size: smaller;
   text-transform: uppercase;
   text-decoration: none;
   transition: box-shadow 0.2s ease, transform 0.2s ease;
@@ -740,7 +652,7 @@ html[data-theme="dark"] .cs-accordion:hover {
 }
 
 html[data-theme="dark"] .cs-button:hover {
-  background: color-mix(in srgb, var(--link) 14%, var(--raised));
+  background: var(--link-hover-bg);
 }
 
 .cs-button__icon {
@@ -755,8 +667,8 @@ html[data-theme="dark"] .cs-button:hover {
   }
 
   .cs-col {
-  position: static;
-}
+    position: static;
+  }
 
   .cs-grid--reverse > .cs-col:first-child {
     order: 0;
@@ -791,10 +703,6 @@ html[data-theme="dark"] .cs-button:hover {
 }
 
 @media (max-width: 760px) {
-  .case-study-intro h1 {
-    margin-bottom: 1.6rem;
-  }
-
   /* phones: a shorter cover (40vh instead of 70vh) so the title shows sooner */
   .case-study-hero {
     height: 40vh;
@@ -812,47 +720,14 @@ html[data-theme="dark"] .cs-button:hover {
     aspect-ratio: auto;
   }
 
-  .project-meta-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-  }
-
   .tag-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .case-study-content h4 {
-    margin-top: 3rem;
   }
 }
 
 @media (max-width: 520px) {
-  .case-study-intro h1 {
-    font-size: clamp(1.9rem, 11vw, 3.05rem);
-  }
-
-  .project-meta-grid {
-    grid-template-columns: 1fr;
-  }
-
   .tag-grid {
     grid-template-columns: 1fr;
-  }
-
-  .case-study-content h1 {
-    font-size: clamp(1.7rem, 10vw, 2.441rem);
-  }
-
-  .case-study-content h2 {
-    font-size: clamp(1.4rem, 8vw, 1.953rem);
-  }
-
-  .project-navigation {
-    display: grid;
-  }
-
-  .nav-link {
-    max-width: none;
   }
 }
 
@@ -861,15 +736,9 @@ html[data-theme="dark"] .cs-button:hover {
   display: block;
 }
 
-.md-figure img {
-  margin-bottom: 0;
-}
-
 .md-caption {
   display: block;
-  margin: 0.6rem 0 1.8rem;
+  margin-top: 0.5em;
   color: color-mix(in srgb, var(--ink) 58%, transparent);
-  font-family: "Geologica", sans-serif;
-  font-size: 0.8rem;
-  line-height: 1.35;
+  font-size: smaller;
 }
